@@ -9,7 +9,7 @@ export type AuthModalStage = 'phone' | 'login' | 'register' | null;
 function Modal({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true">
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+      <div className="mobile-dialog-panel relative w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-8">
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-full p-2 text-zinc-500 hover:bg-gray-100 hover:text-black">&#215;</button>
         {children}
       </div>

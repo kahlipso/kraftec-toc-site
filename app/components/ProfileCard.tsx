@@ -17,7 +17,7 @@ export default function ProfileCard({ pro }: { pro: Pro }) {
 
   return (
     <Link href={`/pro/${pro.id}`}>
-      <div className="flex items-center gap-6 p-5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer">
+      <div className="flex flex-wrap items-center gap-4 p-4 sm:gap-6 sm:p-5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer">
 
         {/* Avatar */}
         <div className="flex items-center justify-center w-14 h-14 rounded-full bg-gray-800 text-white font-medium text-sm shrink-0">
@@ -25,7 +25,7 @@ export default function ProfileCard({ pro }: { pro: Pro }) {
         </div>
 
         {/* Name + description + tags */}
-        <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+        <div className="flex flex-col gap-1.5 flex-1 min-w-[140px]">
           <p className="font-medium text-black text-sm">{pro.name}</p>
           <p className="text-xs text-gray-500">
             {pro.type} · {pro.yearsInBusiness} yrs · {pro.distanceMiles} mi away

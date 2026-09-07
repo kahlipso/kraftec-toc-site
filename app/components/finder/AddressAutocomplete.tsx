@@ -28,12 +28,13 @@ export default function AddressAutocomplete({
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
           placeholder="Enter your address to see pros near you…"
-          className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+          aria-label="Search address"
+          className="min-w-0 flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
         />
         <button
           type="button"
           onClick={() => suggestions[0] && choose(suggestions[0])}
-          className="rounded-full bg-[#d01111] px-5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-95"
+          className="min-h-11 shrink-0 rounded-full bg-[#d01111] px-5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-95"
         >
           Search
         </button>

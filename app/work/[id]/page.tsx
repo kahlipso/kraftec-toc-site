@@ -116,7 +116,7 @@ export default async function Page({
       {/* ---------- Customer feedback ---------- */}
       <section className="mx-auto mt-10 max-w-5xl px-6">
         <div className="rounded-2xl border border-gray-200 bg-[#fafafa] p-7">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="flex size-11 items-center justify-center rounded-full bg-[#d01111] text-sm font-semibold text-white">
                 {order.feedback.initials}

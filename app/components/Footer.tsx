@@ -8,10 +8,10 @@ const inter = Inter({
 
 export default function Footer() {
   return (
-    <footer className={`${inter.className} bg-white px-8 py-12`}>
+    <footer className={`${inter.className} bg-white px-4 py-10 sm:px-8 sm:py-12`}>
       <div className="flex flex-wrap justify-between gap-10 mx-auto">
 
-        <div className="tracking-wider px-20">
+        <div className="min-w-0 max-w-md tracking-wider">
           <h2 className="text-xl text-black font-semibold">Kraftec</h2>
           <p className="text-base text-taupe-500 py-3">
             The fair-price layer for home services.
@@ -25,7 +25,7 @@ export default function Footer() {
           <p className="text-black">Tel: 678-666-0040</p>
         </div>
 
-        <div className="flex gap-16 racking-wider px-20">
+        <div className="grid w-full grid-cols-2 gap-x-5 gap-y-8 sm:w-auto sm:grid-cols-3 sm:gap-10 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
 
           <div>
             <h2 className="text-xl text-black font-semibold">Features</h2>

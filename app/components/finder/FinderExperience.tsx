@@ -137,7 +137,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
       {/* Heading — names whichever city the map below is centered on */}
       <div className="relative mx-auto w-full max-w-5xl px-6">
         <div className="flex flex-col items-center text-center">
-          <h1 className="text-4xl sm:text-4xl font-bold tracking-tight text-black leading-tight max-w-3xl">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-black leading-tight max-w-3xl">
             Find your pro in{' '}
             <span className="italic text-[#d01111]">{city ?? 'your area'}</span> right now.
           </h1>
@@ -186,7 +186,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
             <input
               type="text"
               placeholder="Enter your address to see pros near you…"
-              className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
             />
             <span className="rounded-full bg-[#d01111] px-5 py-1.5 text-sm font-semibold text-white">Search</span>
           </div>
@@ -194,7 +194,8 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
       </div>
 
       {/* Full-bleed map — a backdrop band you scroll past */}
-      <div className="relative mt-8 h-[82vh] min-h-[600px] w-full overflow-hidden border-y border-gray-200 bg-[#f3f3f1]">
+      <div className="relative mt-8 w-full border-y border-gray-200 bg-[#f3f3f1]">
+        <div className="relative h-[55svh] min-h-[280px] max-h-[500px] overflow-hidden md:h-[82vh] md:min-h-[600px] md:max-h-none">
         {hasMaps ? (
           <LiveMap center={center} pros={visiblePros} mapId={mapId!} onProClick={handleProClick} />
         ) : (
@@ -202,7 +203,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
         )}
 
         {/* Floating overlay cards — bound to the live snapshot */}
-        <div className="pointer-events-none absolute left-6 top-4 z-30 rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm">
+        <div className="pointer-events-none absolute left-3 top-4 z-30 max-w-[calc(100%-1.5rem)] md:left-6 md:max-w-[calc(100%-350px)] rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-black">
             <span className="size-1.5 rounded-full bg-green-500" />
             {inRangePros.length} pros nearby
@@ -211,7 +212,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
             {searched ? searched.label : avgEta ? `Avg ETA · ${avgEta} min` : 'Enter an address'}
           </p>
         </div>
-        <div className="pointer-events-none absolute bottom-4 left-6 z-30 flex items-center gap-3 rounded-full border border-gray-200 bg-white px-4 py-2 shadow-sm">
+        <div className="pointer-events-none absolute bottom-4 left-3 z-30 max-w-[calc(100%-1.5rem)] md:left-6 flex items-center gap-3 rounded-full border border-gray-200 bg-white px-4 py-2 shadow-sm">
           <span className="flex items-center gap-1.5 text-xs font-medium text-black">
             <span className="size-1.5 rounded-full bg-green-500" />
             {jobsInProgress} jobs in progress near you
@@ -219,8 +220,10 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
           <span className="text-[11px] font-bold tracking-wide text-[#d01111]">LIVE</span>
         </div>
 
+        </div>
+
         {/* Available near you — floating panel over the right edge of the map */}
-        <div className="absolute bottom-4 right-6 top-4 z-30 hidden w-[300px] flex-col md:flex">
+        <div className="relative z-30 flex w-full flex-col p-3 md:absolute md:bottom-4 md:right-6 md:top-4 md:w-[300px] md:p-0">
           <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-gray-200 bg-white/90 p-3 shadow-lg backdrop-blur">
             <div className="mb-3 flex items-center justify-between px-1">
               <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Available near you</p>
@@ -238,7 +241,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
                 <p className="mt-1 text-xs text-gray-500">We&apos;re expanding — try a nearby city or check back soon.</p>
               </div>
             ) : (
-              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+              <div className="flex max-h-96 min-h-0 flex-1 flex-col gap-2 overflow-y-auto md:max-h-none">
                 {visiblePros.map((pro) => {
                   const s = statusStyles[pro.status];
                   const cardBody = (
@@ -256,7 +259,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
                           <p className="text-xs text-gray-500">★ {pro.rating} · {pro.trade}</p>
                         </div>
                       </div>
-                      <div className="mt-2.5 flex items-center justify-between">
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                         {pro.inRange ? (
                           <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium ${s.pill}`}>
                             <span className={`size-1.5 rounded-full ${s.dot}`} />

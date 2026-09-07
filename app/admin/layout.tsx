@@ -10,8 +10,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const admin = await requireAdmin();
   return (
     <div className="min-h-screen bg-[#f7f7f7] text-black">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 lg:flex-row">
-        <aside className="shrink-0 rounded-2xl bg-black p-5 text-white lg:w-56 lg:self-start">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row">
+        <aside className="min-w-0 shrink-0 rounded-2xl bg-black p-5 text-white lg:w-56 lg:self-start">
           <p className="text-xs font-semibold uppercase tracking-widest text-white/50">Kraftec</p>
           <h1 className="mt-1 text-xl font-bold">Admin</h1>
           <nav className="mt-8 flex gap-1 overflow-x-auto lg:flex-col">

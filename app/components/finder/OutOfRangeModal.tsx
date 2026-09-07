@@ -32,7 +32,7 @@ export default function OutOfRangeModal({
       aria-modal="true"
     >
       <div
-        className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white p-8 text-center shadow-2xl"
+        className="mobile-dialog-panel relative w-full max-w-md rounded-2xl bg-white p-5 sm:p-8 text-center shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button

@@ -36,6 +36,8 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 Notes:
+Mobile layouts target widths of 320 CSS pixels and up, including portrait and landscape. The supported iPhone browser baseline is Safari/iOS 16.4+, required by Next.js 16 and Tailwind CSS 4. Screen-width support does not mean support for the original browsers on iPhone 3G/3GS or other devices limited to older iOS versions; those require a separate legacy implementation.
+
 1. Work Orders will be ID'ed: KR-XXXX
 
 Work Order Postgres:

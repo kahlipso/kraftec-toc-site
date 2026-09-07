@@ -38,11 +38,11 @@ const kraftecFlow = [
 export default function Page() {
   return (
     <div className="flex flex-col items-center font-sans bg-white">
-      <main className="w-full max-w-4xl mx-auto px-10 py-20 flex flex-col gap-16" style={{ animation: "floatUp 1s ease-out" }}>
+      <main className="w-full max-w-4xl mx-auto px-4 py-10 sm:px-10 sm:py-20 flex flex-col gap-16" style={{ animation: "floatUp 1s ease-out" }}>
 
         {/* Hero */}
         <section className="">
-          <h1 className={`${inter.className} text-6xl font-medium tracking-tight text-black leading-tight`}>
+          <h1 className={`${inter.className} text-4xl sm:text-6xl font-medium tracking-tight text-black leading-tight`}>
             Others work for contractors.<br />
             We work for <i><b>YOU</b></i>.
           </h1>
@@ -50,7 +50,7 @@ export default function Page() {
 
         {/* Comparison */}
         <section className="rounded-2xl border border-gray-200 overflow-hidden flex flex-col sm:flex-row">
-          <div className="flex-1 p-8 bg-white">
+          <div className="min-w-0 flex-1 p-5 sm:p-8 bg-white">
             <h2 className={`${inter.className} text-lg font-medium text-black mb-6`}>
               The lead-gen model
             </h2>
@@ -58,7 +58,7 @@ export default function Page() {
               {leadGenItems.map((item, i) => <li key={i}>{item}</li>)}
             </ul>
           </div>
-          <div className="flex-1 p-8 bg-[#D01111]/35">
+          <div className="min-w-0 flex-1 p-5 sm:p-8 bg-[#D01111]/35">
             <h2 className={`${inter.className} text-lg font-medium text-black mb-6`}>
               Kraftec
             </h2>

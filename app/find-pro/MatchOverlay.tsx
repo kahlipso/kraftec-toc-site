@@ -62,7 +62,7 @@ export default function MatchOverlay({
       aria-modal="true"
     >
       <div
-        className="relative w-full max-w-xl overflow-hidden rounded-2xl bg-white p-8 shadow-2xl"
+        className="mobile-dialog-panel relative w-full max-w-xl rounded-2xl bg-white p-5 sm:p-8 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -105,7 +105,7 @@ export default function MatchOverlay({
               Searching your area…
             </span>
 
-            <div className="mt-6 grid w-full grid-cols-3 gap-3">
+            <div className="mt-6 grid w-full grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { k: 'Trade', v: trade.name },
                 { k: 'Radius', v: '~8 mi' },
@@ -133,8 +133,8 @@ export default function MatchOverlay({
               We matched you with the closest, best-value {trade.name} pro in your area.
             </p>
 
-            <div className="mt-6 rounded-2xl border border-gray-200 p-6 text-left">
-              <div className="flex items-start gap-4">
+            <div className="mt-6 rounded-2xl border border-gray-200 p-4 sm:p-6 text-left">
+              <div className="flex flex-col items-start gap-4 sm:flex-row">
                 <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-black text-xl font-semibold text-white">
                   {match.pro.initials}
                 </span>

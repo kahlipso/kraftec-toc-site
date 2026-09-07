@@ -18,7 +18,7 @@ function AddressSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
     usePlacesAutocomplete(({ location, label }) => onPick({ ...location, label }));
 
   return (
-    <div ref={containerRef} className="relative flex-1">
+    <div ref={containerRef} className="relative min-w-0 flex-1">
       <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-3 focus-within:border-gray-400">
         <svg className="size-5 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
@@ -32,7 +32,8 @@ function AddressSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
           }}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
           placeholder="Enter your address or ZIP"
-          className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+          aria-label="Search address"
+          className="min-w-0 flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
         />
       </div>
 
@@ -117,7 +118,7 @@ export default function TradePicker({ initialTrade }: { initialTrade: string | n
       {selectedTrade && (
         apiKey ? (
           <APIProvider apiKey={apiKey}>
-            <div className="mx-auto mt-8 flex max-w-2xl gap-3">
+            <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
               <AddressSearch onPick={setPicked} />
               <button
                 type="button"
@@ -130,12 +131,13 @@ export default function TradePicker({ initialTrade }: { initialTrade: string | n
             </div>
           </APIProvider>
         ) : (
-          <div className="mx-auto mt-8 flex max-w-2xl gap-3">
+          <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
             <div className="flex flex-1 items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-3">
               <input
                 placeholder="Address search requires the Maps key"
                 disabled
-                className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400"
+                aria-label="Search address"
+          className="min-w-0 flex-1 bg-transparent text-sm text-black placeholder:text-gray-400"
               />
             </div>
             <button disabled className="shrink-0 rounded-full bg-[#d01111] px-6 py-3 text-sm font-semibold text-white opacity-40">

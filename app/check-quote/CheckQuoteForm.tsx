@@ -93,31 +93,31 @@ export default function CheckQuoteForm() {
 
       <div className="mt-4 overflow-hidden rounded-xl border border-gray-200">
         {/* header */}
-        <div className="grid grid-cols-[1fr_70px_120px] bg-gray-50 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+        <div className="grid grid-cols-[minmax(0,1fr)_48px_80px] sm:grid-cols-[minmax(0,1fr)_70px_120px] bg-gray-50 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
           <span className="px-4 py-3">Item</span>
           <span className="px-2 py-3 text-center">Qty</span>
           <span className="px-4 py-3 text-right">Cost</span>
         </div>
         {/* rows */}
         {rows.map((row, i) => (
-          <div key={i} className="grid grid-cols-[1fr_70px_120px] border-t border-gray-100">
+          <div key={i} className="grid grid-cols-[minmax(0,1fr)_48px_80px] sm:grid-cols-[minmax(0,1fr)_70px_120px] border-t border-gray-100">
             <input
               value={row.item}
               onChange={(e) => updateRow(i, 'item', e.target.value)}
               placeholder="Item or description…"
-              className="bg-transparent px-4 py-3 text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              className="min-w-0 bg-transparent px-2 py-3 sm:px-4 text-sm text-black placeholder:text-gray-400 focus:outline-none"
             />
             <input
               value={row.qty}
               onChange={(e) => updateRow(i, 'qty', e.target.value)}
               inputMode="numeric"
-              className="border-l border-gray-100 bg-transparent px-2 py-3 text-center text-sm text-black focus:outline-none"
+              className="border-l border-gray-100 min-w-0 bg-transparent px-2 py-3 text-center text-sm text-black focus:outline-none"
             />
             <input
               value={row.cost}
               onChange={(e) => updateRow(i, 'cost', e.target.value)}
               placeholder="$0"
-              className="border-l border-gray-100 bg-transparent px-4 py-3 text-right text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              className="border-l border-gray-100 min-w-0 bg-transparent px-2 py-3 sm:px-4 text-right text-sm text-black placeholder:text-gray-400 focus:outline-none"
             />
           </div>
         ))}
@@ -139,9 +139,9 @@ export default function CheckQuoteForm() {
       </div>
 
       {/* Upload area */}
-      <div className="mt-6 flex items-center gap-4 rounded-xl border border-dashed border-gray-300 bg-[#fafafa] px-6 py-5">
+      <div className="mt-6 flex flex-col items-start gap-4 rounded-xl sm:flex-row sm:items-center border border-dashed border-gray-300 bg-[#fafafa] px-6 py-5">
         <span className="text-2xl">📄</span>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-black">Upload a PDF or photo of your quote</p>
           <p className="text-xs text-zinc-500">
             {fileName ? `Selected: ${fileName}` : "We'll extract the line items automatically."}

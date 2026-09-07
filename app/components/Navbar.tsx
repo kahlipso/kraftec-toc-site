@@ -10,19 +10,20 @@ const inter = Inter({
 
 export default function Navbar() {
   return (
-    <header className={`${inter.className} flex items-center justify-between px-6 py-3 bg-white border-b border-gray-200`}>
+    <header className={`${inter.className} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 bg-white border-b border-gray-200 lg:flex lg:justify-between lg:px-6`}>
 
-      <Link className="px-2" href="/">
+      <Link className="inline-flex min-h-11 items-center w-36 sm:w-48 lg:w-60" href="/" aria-label="Kraftec home">
         <Image
           src="/kraftec-logo-full.png"
           alt="Kraftec Logo"
           width={240}
           height={70}
+          className="h-auto w-full"
         />
       </Link>
 
-      <nav>
-        <ul className="text-base text-black flex gap-20 list-none">
+      <nav aria-label="Main navigation" className="col-span-2 row-start-2 mt-2 min-w-0 lg:mt-0">
+        <ul className="text-sm sm:text-base text-black grid grid-cols-2 gap-x-3 list-none sm:flex sm:justify-center sm:gap-6 xl:gap-12 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:justify-center">
           <li><Link href="/" className="hover:text-black/50 active:scale-95 inline-block">Home</Link></li>
           <li><Link href="/check-quote" className="hover:text-black/50 active:scale-95 inline-block">Check a Quote</Link></li>
           <li><Link href="/find-pro" className="hover:text-black/50 active:scale-95 inline-block">Find Your Pro</Link></li>
@@ -30,7 +31,7 @@ export default function Navbar() {
         </ul>
       </nav>
 
-      <div className="text-black nav-login px-5">
+      <div className="text-black nav-login col-start-2 row-start-1 max-w-32 break-words text-right [&_.btn]:inline-flex [&_.btn]:min-h-11 [&_.btn]:items-center [&_.btn]:px-3">
         <NavbarAuth />
       </div>
     </header>

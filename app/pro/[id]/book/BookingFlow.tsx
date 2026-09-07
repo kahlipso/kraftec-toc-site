@@ -65,10 +65,10 @@ const steps = [
 
 function StepBar({ active }: { active: number }) {
   return (
-    <div className="flex items-center justify-center gap-3">
+    <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center sm:justify-center sm:gap-3">
       {steps.map((step, i) => (
-        <div key={step.label} className="flex items-center gap-3">
-          <div className="flex flex-col items-center gap-1.5">
+        <div key={step.label} className="flex min-w-0 items-center justify-center gap-3">
+          <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
             <span
               className={`flex size-7 items-center justify-center rounded-full text-xs font-semibold ${
                 i <= active ? 'bg-[#d01111] text-white' : 'border border-gray-300 bg-white text-zinc-400'
@@ -80,7 +80,7 @@ function StepBar({ active }: { active: number }) {
               {step.label}
             </span>
           </div>
-          {i < steps.length - 1 && <span className="mb-5 h-px w-16 bg-gray-200 sm:w-24" />}
+          {i < steps.length - 1 && <span className="mb-5 hidden h-px w-12 bg-gray-200 sm:block lg:w-24" />}
         </div>
       ))}
     </div>
@@ -301,7 +301,7 @@ export default function BookingFlow({
             </label>
           </div>
 
-          <div className="mt-8 flex items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => { setStep('time'); setErrorMsg(null); }}

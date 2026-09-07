@@ -10,7 +10,7 @@ function formatDate(value: string) {
 function BookingCard({ booking, past }: { booking: CustomerBooking; past: boolean }) {
   return (
     <article className="rounded-2xl border border-gray-200 bg-white p-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-white">{booking.proInitials}</span>
           <div>

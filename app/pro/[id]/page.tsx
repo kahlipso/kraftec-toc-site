@@ -50,7 +50,7 @@ export default async function Page({
     <div id="top" className="bg-white pb-20">
       {/* Sticky tab bar */}
       <nav className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6">
+        <div className="mx-auto flex max-w-5xl flex-col items-stretch gap-2 px-4 pb-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-0">
           <ul className="flex gap-6 overflow-x-auto">
             {tabs.map((tab, i) => (
               <li key={tab.label}>
@@ -74,8 +74,8 @@ export default async function Page({
       {/* Pro header */}
       <header className="mx-auto max-w-5xl px-6 pt-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex gap-5">
-            <span className="flex size-28 shrink-0 items-center justify-center rounded-full bg-black text-3xl font-semibold text-white">
+          <div className="flex flex-col gap-5 sm:flex-row">
+            <span className="flex size-20 sm:size-28 shrink-0 items-center justify-center rounded-full bg-black text-3xl font-semibold text-white">
               {pro.initials}
             </span>
             <div>

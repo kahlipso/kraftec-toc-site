@@ -16,7 +16,7 @@ export default function WorkOrderCard({ order }: { order: WorkOrder }) {
     >
       <div className="flex flex-col sm:flex-row">
         {/* Photo area */}
-        <div className="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br from-slate-300 to-stone-400 sm:h-auto sm:w-72">
+        <div className="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br from-slate-300 to-stone-400 sm:h-auto sm:w-48 lg:w-72">
           {hasPhoto && (
             <Image src={order.photos[0]} alt={order.title} fill className="object-cover" />
           )}
@@ -44,7 +44,7 @@ export default function WorkOrderCard({ order }: { order: WorkOrder }) {
         </div>
 
         {/* Info area */}
-        <div className="flex flex-1 flex-col p-6">
+        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
               <span className="text-[#d01111]">📍</span>
@@ -60,7 +60,7 @@ export default function WorkOrderCard({ order }: { order: WorkOrder }) {
 
           <hr className="my-4 border-gray-100" />
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-2xl font-bold tracking-tight text-black">
               {formatPrice(order.totalPaid)}
             </span>

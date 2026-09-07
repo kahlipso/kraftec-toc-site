@@ -9,7 +9,7 @@ export default async function RecentWorkOrders() {
     <section className="w-full bg-[#f7f7f7] py-20">
       <div className="max-w-5xl mx-auto px-6">
         {/* Header */}
-        <div className="flex items-start justify-between gap-6">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row">
           <div className="max-w-xl">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#d01111] mb-4">
               <span className="size-2 rounded-full bg-[#d01111]" />

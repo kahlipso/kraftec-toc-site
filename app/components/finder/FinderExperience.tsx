@@ -193,6 +193,22 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
         )}
       </div>
 
+      <div className="mt-5 flex flex-col items-center gap-2 px-6 text-center">
+        <a
+          href="tel:+13123155317"
+          aria-describedby="dispatch-phone"
+          className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full bg-[#d01111] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#b80f0f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d01111]"
+        >
+          <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372a1.125 1.125 0 0 0-.852-1.091l-4.423-1.106a1.125 1.125 0 0 0-1.173.417l-.97 1.293a1.125 1.125 0 0 1-1.21.38 12.035 12.035 0 0 1-7.143-7.143 1.125 1.125 0 0 1 .38-1.21l1.293-.97a1.125 1.125 0 0 0 .417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+          </svg>
+          Dispatch a Pro
+        </a>
+        <p id="dispatch-phone" className="text-sm text-gray-600">
+          Call Kraftec at <span className="whitespace-nowrap font-semibold text-black">312-315-5317</span>
+        </p>
+      </div>
+
       {/* Full-bleed map — a backdrop band you scroll past */}
       <div className="relative mt-8 w-full border-y border-gray-200 bg-[#f3f3f1]">
         <div className="relative h-[55svh] min-h-[280px] max-h-[500px] overflow-hidden md:h-[82vh] md:min-h-[600px] md:max-h-none">

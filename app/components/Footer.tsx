@@ -18,11 +18,6 @@ export default function Footer() {
             Free for homeowners, forever. <br/>
             Built so honest pros can finally win on honesty.
           </p>
-          <br />
-          <p className="text-black">2961 Medinah Ct.,</p>
-          <p className="text-black">Atlanta, GA 30341</p>
-          <p className="text-black">info@mykraftec.com</p>
-          <p className="text-black">Tel: 678-666-0040</p>
         </div>
 
         <div className="grid w-full grid-cols-2 gap-x-5 gap-y-8 sm:w-auto sm:grid-cols-3 sm:gap-10 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">

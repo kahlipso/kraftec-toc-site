@@ -1,6 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { trades as categories } from '@/app/lib/trades';
+import { trades } from '@/app/lib/trades';
+
+const categories = [
+  ...trades.filter((trade) => trade.slug === 'hvac'),
+  ...trades.filter((trade) => !['hvac', 'landscaping', 'cleaning'].includes(trade.slug)),
+];
 
 export default function BrowseCategories() {
   return (

@@ -5,16 +5,13 @@ type PriceCard = {
   title: string;
   description: string;
   price: string;
-  typical: string;
+  typical?: string;
 };
 
 const cards: PriceCard[] = [
-  { category: 'HVAC', title: 'Capacitor Repair', description: 'Capacitor or contactor replacement on outdoor AC units.', price: '$129', typical: 'Typically $129 – $485 per visit' },
-  { category: 'Plumbing', title: 'Faucet Repair', description: 'Fix drips, replace fixtures, or reseat valves on faucets.', price: '$89', typical: 'Typically $89 – $149 per visit' },
+  { category: 'HVAC', title: 'Capacitor Repair', description: 'Capacitor replacement on furnace.', price: '$129', typical: 'Typically $129 – $485 per visit' },
   { category: 'Electrical', title: 'Outlet Install', description: 'New outlets, GFCI upgrades, or replace damaged receptacles.', price: '$75', typical: 'Typically $75 – $120 per outlet' },
-  { category: 'Cleaning', title: 'Deep Home Clean', description: 'Full home deep clean — kitchen, baths, bedrooms, living.', price: '$149', typical: 'Typically $149 – $299 by size' },
-  { category: 'Landscaping', title: 'Lawn Mowing', description: 'Mow, edge, and blowout for residential properties.', price: '$45', typical: 'Typically $45 – $95 per visit' },
-  { category: 'Painting', title: 'Interior Room', description: 'Full room prep, prime, and two coats — walls or walls+ceiling.', price: '$200', typical: 'Typically $200 – $450 per room' },
+  { category: 'Garage Doors', title: 'Garage Door Springs Replacement', description: 'Replace worn or broken garage door springs.', price: '$215' },
 ];
 
 const features = ['Diagnosis included', 'Parts + labor', '90-day guarantee'];
@@ -59,7 +56,7 @@ export default function KnowThePrice() {
 
               <p className="mt-5 text-sm text-zinc-400">Starting at</p>
               <p className="text-4xl font-bold tracking-tight text-black">{card.price}</p>
-              <p className="mt-1 text-xs text-zinc-400">{card.typical}</p>
+              {card.typical && <p className="mt-1 text-xs text-zinc-400">{card.typical}</p>}
 
               <hr className="my-4 border-gray-100" />
 

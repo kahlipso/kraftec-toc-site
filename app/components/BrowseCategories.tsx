@@ -10,12 +10,12 @@ const categories = [
 export default function BrowseCategories() {
   return (
     <section className="w-full bg-white py-12">
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-6">
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-black text-center mb-9">
           How can we help?
         </h2>
 
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-6">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-6 xl:flex-nowrap xl:justify-between">
           {categories.map((cat) => (
             <Link
               key={cat.slug}

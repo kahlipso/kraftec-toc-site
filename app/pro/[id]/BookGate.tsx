@@ -8,12 +8,12 @@ import OutOfRangeModal from '@/app/components/finder/OutOfRangeModal';
 // page.tsx) from the searched address query params, if any were passed along
 // from the finder/find-pro flow. No address context = nothing to gate on.
 export default function BookGate({
-  proId,
+  href,
   proName,
   inRange,
   searchedLabel,
 }: {
-  proId: string;
+  href: string;
   proName: string;
   inRange: boolean;
   searchedLabel?: string;
@@ -23,7 +23,7 @@ export default function BookGate({
   if (inRange) {
     return (
       <Link
-        href={`/pro/${proId}/book`}
+        href={href}
         className="ml-4 shrink-0 rounded-full bg-[#d01111] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-95"
       >
         Book a time slot →

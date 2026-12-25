@@ -24,7 +24,6 @@ function rowToWorkOrder(row: Record<string, unknown>): WorkOrder {
     isFairPrice: row.is_fair_price as boolean,
     headline: row.headline as string,
     headlineHighlight: row.headline_highlight as string,
-    outcomeScore: row.outcome_score as number,
     duration: row.duration as string,
     walkedInto: row.walked_into as string,
     whatWeDid: row.what_we_did as string[],

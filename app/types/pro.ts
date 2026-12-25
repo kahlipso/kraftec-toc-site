@@ -11,7 +11,6 @@ export type Pro = {
     backgroundChecked: boolean;
     epa608Cert: boolean;
   };
-  outcomeScore: number;
   vsFair: number;
 }
 
@@ -51,7 +50,6 @@ export type ProProfile = {
   rating: number;
   verifiedJobs: number;
   tags: string[];
-  outcomeScore: number;
   verification: ProVerification[];
   performance: ProStat[];
   reviews: ProReviewScore[];

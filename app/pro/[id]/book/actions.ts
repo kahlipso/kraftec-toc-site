@@ -2,14 +2,16 @@
 
 import { createBooking, normalizePhone } from '@/app/lib/bookings';
 import { getAuthenticatedCustomer } from '@/app/lib/auth';
+import { readProSelection } from '@/app/lib/service-browse';
 import { getPro } from '@/app/lib/pros';
 import { sendSms, formatSlotForSms } from '@/app/lib/sms';
-import type { BookingResult } from '@/app/types/booking';
+import type { BookingCatalogIds, BookingResult } from '@/app/types/booking';
 
 // Server Action: the booking form calls this directly. All real validation
 // (phone format, slot legitimacy, race handling) lives in createBooking.
 export async function submitBooking(input: {
   proId: string;
+  catalog?: BookingCatalogIds;
   slotIso: string;
   address: string;
   description: string;
@@ -19,7 +21,14 @@ export async function submitBooking(input: {
   const customer = await getAuthenticatedCustomer();
   if (!customer) return { ok: false, error: 'unauthenticated' };
 
-  const result = await createBooking({ ...input, name: customer.name, phone: customer.phone });
+  const { catalog, ...booking } = input;
+  if (catalog) {
+    const selection = await readProSelection(catalog, pro.trades);
+    if (!selection) return { ok: false, error: 'invalid_selection' };
+    // Bookings have a project description but no catalog foreign key.
+    booking.description = [selection.label, booking.description.trim()].filter(Boolean).join(' — ');
+  }
+  const result = await createBooking({ ...booking, name: customer.name, phone: customer.phone });
 
   // Confirmation text — only after the booking is safely in the database, and
   // best-effort: an SMS failure must never fail a booking that already exists.

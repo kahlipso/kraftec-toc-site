@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { rememberAddress } from '@/app/lib/finder/booking-address';
 import { findMatch } from './actions';
 import type { ProMatch } from '@/app/lib/pros';
+import type { BookingCatalogIds } from '@/app/types/booking';
 import type { Trade } from '@/app/lib/trades';
 
 type Phase = 'searching' | 'found' | 'none';
@@ -16,11 +18,13 @@ function delay(ms: number) {
 
 export default function MatchOverlay({
   trade,
+  catalog,
   location,
   onClose,
 }: {
   trade: Trade;
-  location: { lat: number; lng: number; label: string };
+  catalog?: BookingCatalogIds;
+  location: { lat: number; lng: number; label: string; streetAddress?: string };
   onClose: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>('searching');
@@ -31,7 +35,7 @@ export default function MatchOverlay({
     let cancelled = false;
     (async () => {
       const [result] = await Promise.all([
-        findMatch(trade.slug, location.lat, location.lng),
+        findMatch(trade.slug, location.lat, location.lng, catalog),
         delay(MIN_SEARCH_MS),
       ]);
       if (cancelled) return;
@@ -41,7 +45,7 @@ export default function MatchOverlay({
     return () => {
       cancelled = true;
     };
-  }, [trade.slug, location.lat, location.lng]);
+  }, [trade.slug, location.lat, location.lng, catalog]);
 
   // Esc closes; page scroll locks while open (PhotoGallery pattern).
   useEffect(() => {
@@ -148,7 +152,6 @@ export default function MatchOverlay({
                     {match.pro.tags.slice(0, 2).map((tag) => (
                       <span key={tag} className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">{tag}</span>
                     ))}
-                    <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">{match.pro.outcomeScore}% outcome score</span>
                     <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-[11px] font-medium text-green-700">License verified</span>
                   </div>
                 </div>
@@ -179,7 +182,8 @@ export default function MatchOverlay({
               </div>
 
               <Link
-                href={`/pro/${match.pro.id}`}
+                onNavigate={() => rememberAddress(match.pro.id, catalog, location.streetAddress)}
+                href={`/pro/${match.pro.id}${catalog ? '?' + new URLSearchParams(catalog) : ''}`}
                 className="mt-5 block w-full rounded-full bg-[#d01111] py-3 text-center text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-[0.99]"
               >
                 Continue to {match.pro.contactName.split(' ')[0]}&apos;s profile →

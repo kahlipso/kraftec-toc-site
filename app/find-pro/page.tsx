@@ -1,5 +1,8 @@
+import CatalogSelection from '@/app/components/catalog/CatalogSelection';
+import type { BrowseQuery } from '@/app/lib/service-browse';
 import TradePicker from './TradePicker';
-import { isTrade } from '@/app/lib/trades';
+import { trades } from '@/app/lib/trades';
+import { redirect } from 'next/navigation';
 
 const steps = [
   {
@@ -12,7 +15,7 @@ const steps = [
     icon: '🔗',
     n: '02',
     title: 'We match you to one pro',
-    body: 'We surface the closest, best-value verified pro for your job — outcome-scored, never paid placement.',
+    body: 'We surface the closest, best-value verified pro for your job. No paid placement.',
   },
   {
     icon: '🔒',
@@ -25,12 +28,14 @@ const steps = [
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<BrowseQuery>;
 }) {
-  // Read the trade the homepage sent us via ?category=. If it's missing or not a
-  // real trade (e.g. arrived from the navbar), start with nothing selected.
-  const { category } = await searchParams;
-  const initialTrade = isTrade(category) ? category : null;
+  // Keep legacy /find-pro?category= links working alongside the directory's IDs.
+  const query = await searchParams;
+  const { category } = query;
+  const catalogSelection = 'unitId' in query || 'categoryId' in query || 'serviceId' in query;
+  const legacyTrade = !catalogSelection && trades.find((trade) => trade.slug === category);
+  if (!legacyTrade && !catalogSelection) redirect('/services');
 
   return (
     <div className="bg-white pb-20">
@@ -38,11 +43,14 @@ export default async function Page({
         {/* Header */}
         <h1 className="text-3xl font-bold tracking-tight text-black">Find an honest pro near you.</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Outcome-verified. Continuously re-checked. No paid placement.
+          Find a verified pro near you. No paid placement.
         </p>
 
-        {/* Trade picker + conditional address bar */}
-        <TradePicker initialTrade={initialTrade} />
+        {legacyTrade ? (
+          <TradePicker key={legacyTrade.slug} trade={legacyTrade} />
+        ) : (
+          <CatalogSelection query={query} workflow="pro" />
+        )}
 
         {/* How it works */}
         <section className="mt-20">
@@ -73,7 +81,7 @@ export default async function Page({
           </div>
 
           <p className="mt-8 text-center text-sm text-zinc-500">
-            🔒 Free to use · No shared leads · Outcome-verified pros only
+            🔒 Free to use · No shared leads · Verified pros only
           </p>
         </section>
       </div>

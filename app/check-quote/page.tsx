@@ -1,3 +1,5 @@
+import CatalogSelection from '@/app/components/catalog/CatalogSelection';
+import type { BrowseQuery } from '@/app/lib/service-browse';
 import CheckQuoteForm from './CheckQuoteForm';
 
 const perks = ['Free forever', 'Stays anonymous', 'Result in seconds'];
@@ -10,7 +12,9 @@ function Check() {
   );
 }
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<BrowseQuery> }) {
+  const query = await searchParams;
+  const catalogSelection = 'unitId' in query || 'categoryId' in query || 'serviceId' in query;
   return (
     <div className="bg-white pb-20">
       <div className="mx-auto max-w-2xl px-6 pt-12">
@@ -38,7 +42,7 @@ export default function Page() {
         </div>
 
         {/* Form */}
-        <CheckQuoteForm />
+        {catalogSelection ? <CatalogSelection query={query} workflow="quote" /> : <CheckQuoteForm />}
       </div>
     </div>
   );

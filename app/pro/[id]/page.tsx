@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { readProSelection, type BrowseQuery } from '@/app/lib/service-browse';
 import { getPro } from '@/app/lib/pros';
 import { getWorkOrdersByPro } from '@/app/lib/work-orders';
 import { haversineMiles } from '@/app/lib/finder/geo';
@@ -28,17 +29,20 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ lat?: string; lng?: string; label?: string }>;
+  searchParams: Promise<BrowseQuery & { lat?: string; lng?: string; label?: string }>;
 }) {
   const { id } = await params;
   const pro = await getPro(id);
   if (!pro) notFound();
 
-  const workOrders = await getWorkOrdersByPro(pro.id);
+  const query = await searchParams;
+  const [workOrders, selection] = await Promise.all([getWorkOrdersByPro(pro.id), readProSelection(query, pro.trades)]);
+  if (selection === null) notFound();
+  const bookPath = `/pro/${pro.id}/book`;
 
   // If the homeowner arrived with a searched address (from the homepage
   // finder or find-pro), re-derive whether this pro actually covers it.
-  const { lat, lng, label } = await searchParams;
+  const { lat, lng, label } = query;
   const searchedLat = Number(lat);
   const searchedLng = Number(lng);
   const hasSearchedLocation = lat !== undefined && lng !== undefined && Number.isFinite(searchedLat) && Number.isFinite(searchedLng);
@@ -67,7 +71,7 @@ export default async function Page({
               </li>
             ))}
           </ul>
-          <BookGate proId={pro.id} proName={pro.name} inRange={inRange} searchedLabel={label} />
+          <BookGate href={selection ? `${bookPath}?${new URLSearchParams(selection.ids)}` : bookPath} proName={pro.name} inRange={inRange} searchedLabel={label} />
         </div>
       </nav>
 
@@ -91,13 +95,6 @@ export default async function Page({
                 ))}
               </div>
             </div>
-          </div>
-          <div className="shrink-0 sm:text-right">
-            <p className="text-5xl font-bold tracking-tight text-[#d01111]">
-              {pro.outcomeScore}
-              <span className="text-2xl">%</span>
-            </p>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Outcome score</p>
           </div>
         </div>
       </header>

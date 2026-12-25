@@ -94,7 +94,7 @@ export async function getAdminPros({ archived = false }: { archived?: boolean } 
   return rows.map((row) => ({
     id: row.id as string, name: row.name as string, initials: row.initials as string,
     location: row.location as string, trades: row.trades as string[], contactName: row.contact_name as string,
-    outcomeScore: row.outcome_score as number, verifiedJobs: row.verified_jobs as number,
+    verifiedJobs: row.verified_jobs as number,
   }));
 }
 
@@ -113,7 +113,7 @@ export async function getAdminWorkOrders({ archived = false }: { archived?: bool
 export async function getAdminWorkOrder(id: string) {
   const sql = getSql(); const rows = await sql`SELECT * FROM work_orders WHERE id = ${id}`;
   if (!rows[0]) return null; const row = rows[0];
-  return { id: row.id as string, title: row.title as string, description: row.description as string, totalPaid: row.total_paid as number, outcomeScore: row.outcome_score as number, verifiedAtMonths: row.verified_at_months as number, published: row.is_published as boolean, proName: row.pro_name as string, completedDate: row.completed_date as string };
+  return { id: row.id as string, title: row.title as string, description: row.description as string, totalPaid: row.total_paid as number, verifiedAtMonths: row.verified_at_months as number, published: row.is_published as boolean, proName: row.pro_name as string, completedDate: row.completed_date as string };
 }
 
 export async function getAdminCustomers() {

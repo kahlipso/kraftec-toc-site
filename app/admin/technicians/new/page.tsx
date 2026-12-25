@@ -14,7 +14,7 @@ export default function NewTechnicianPage() {
       </Link>
       <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-[#d01111]">Supply network</p>
       <h2 className="mt-2 text-4xl font-bold tracking-tight">New technician</h2>
-      <p className="mt-2 text-zinc-500">Onboard a pro directly — outcome score, verification, and reviews can be filled in after.</p>
+      <p className="mt-2 text-zinc-500">Onboard a pro directly — verification and reviews can be filled in after.</p>
 
       <form action={createPro} className="mt-8 flex max-w-2xl flex-col gap-6">
         <section className={section}>
@@ -47,7 +47,6 @@ export default function NewTechnicianPage() {
         <section className={section}>
           <h3 className="text-lg font-bold">Reputation</h3>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className={label}>Outcome score <span className="font-normal text-zinc-400">%</span><input name="outcomeScore" inputMode="numeric" defaultValue={0} className={field} /></label>
           </div>
           <label className="mt-4 block text-sm font-medium">Profile note<textarea name="note" rows={4} className={field} /></label>
         </section>

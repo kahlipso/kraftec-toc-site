@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { APIProvider } from '@vis.gl/react-google-maps';
+import { APILoadingStatus, APIProvider, useApiLoadingStatus } from '@vis.gl/react-google-maps';
 import { haversineMiles } from '@/app/lib/finder/geo';
 import { useCenterCity } from '@/app/lib/finder/useCenterCity';
 import { useDeviceLocation } from '@/app/lib/finder/useDeviceLocation';
+import { useMapsAuthFailure } from '@/app/lib/finder/useMapsAuthFailure';
 import type { FinderSnapshot, LatLng, ProPresence } from '@/app/types/finder';
 import LiveMap, { type MapPro } from './LiveMap';
 import StaticMapFallback from './StaticMapFallback';
@@ -15,7 +16,7 @@ import OutOfRangeModal from './OutOfRangeModal';
 
 const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 const mapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
-const hasMaps = Boolean(apiKey && mapId);
+const mapsConfigured = Boolean(apiKey && mapId);
 
 const statusStyles: Record<ProPresence['status'], { pill: string; dot: string }> = {
   idle: { pill: 'bg-green-50 text-green-700', dot: 'bg-green-500' },
@@ -64,6 +65,16 @@ function CenterCityWatcher({
 }
 
 export default function FinderExperience({ snapshot }: { snapshot: FinderSnapshot }) {
+  const content = <FinderContent snapshot={snapshot} />;
+  return mapsConfigured ? <APIProvider apiKey={apiKey!}>{content}</APIProvider> : content;
+}
+
+function FinderContent({ snapshot }: { snapshot: FinderSnapshot }) {
+  const mapsStatus = useApiLoadingStatus();
+  const mapsAuthFailed = useMapsAuthFailure();
+  const hasMaps = mapsConfigured && !mapsAuthFailed &&
+    mapsStatus !== APILoadingStatus.AUTH_FAILURE &&
+    mapsStatus !== APILoadingStatus.FAILED;
   const router = useRouter();
   const device = useDeviceLocation();
   const [searched, setSearched] = useState<Searched | null>(null);
@@ -178,18 +189,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
             </button>
           </>
         ) : (
-          <div className="mt-6 flex w-full max-w-2xl items-center gap-2 rounded-full border border-gray-200 bg-white p-1 pl-4 shadow-sm">
-            <svg className="size-4 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Enter your address to see pros near you…"
-              className="min-w-0 flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
-            />
-            <span className="rounded-full bg-[#d01111] px-5 py-1.5 text-sm font-semibold text-white">Search</span>
-          </div>
+          <p className="mt-6 text-sm text-zinc-600" role="status">Address search is currently unavailable.</p>
         )}
       </div>
 
@@ -317,7 +317,7 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
               </div>
             )}
 
-            <Link href="/find-pro" className="mt-3 px-1 text-sm font-semibold text-[#d01111] hover:underline">
+            <Link href="/services" className="mt-3 px-1 text-sm font-semibold text-[#d01111] hover:underline">
               See all available →
             </Link>
           </div>
@@ -334,7 +334,5 @@ export default function FinderExperience({ snapshot }: { snapshot: FinderSnapsho
     </>
   );
 
-  // APIProvider must wrap both the autocomplete and the map so they share the
-  // loaded Maps JS context. Without a key, render the inert fallback tree.
-  return hasMaps ? <APIProvider apiKey={apiKey!}>{inner}</APIProvider> : inner;
+  return inner;
 }

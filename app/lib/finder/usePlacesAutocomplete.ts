@@ -12,7 +12,7 @@ export type Suggestion = {
 };
 
 /** What a chosen address hands back: where it is, how to print it, its city. */
-export type SelectedPlace = { location: LatLng; label: string; city: string | null };
+export type SelectedPlace = { location: LatLng; label: string; city: string | null; streetAddress?: string };
 
 export function usePlacesAutocomplete(onSelect: (place: SelectedPlace) => void) {
   const placesLib = useMapsLibrary('places');
@@ -86,11 +86,16 @@ export function usePlacesAutocomplete(onSelect: (place: SelectedPlace) => void) 
       // same fetch as the coordinates — no second API and no Geocoding call.
       await place.fetchFields({ fields: ['location', 'addressComponents'] });
       if (place.location) {
+        const components = place.addressComponents ?? [];
+        const fullAddress = ['street_number', 'route'].every((type) =>
+          components.some((component) => component.types.includes(type)),
+        );
         onSelect({
+          streetAddress: fullAddress ? suggestion.label : undefined,
           location: { lat: place.location.lat(), lng: place.location.lng() },
           label: suggestion.label,
           city: pickCity(
-            (place.addressComponents ?? []).map((c) => ({ types: c.types, name: c.longText })),
+            components.map((c) => ({ types: c.types, name: c.longText })),
           ),
         });
       }

@@ -25,8 +25,8 @@ export default function Navbar() {
       <nav aria-label="Main navigation" className="col-span-2 row-start-2 mt-2 min-w-0 lg:mt-0">
         <ul className="text-sm sm:text-base text-black grid grid-cols-2 gap-x-3 list-none sm:flex sm:justify-center sm:gap-6 xl:gap-12 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:justify-center">
           <li><Link href="/" className="hover:text-black/50 active:scale-95 inline-block">Home</Link></li>
-          <li><Link href="/check-quote" className="hover:text-black/50 active:scale-95 inline-block">Check a Quote</Link></li>
-          <li><Link href="/find-pro" className="hover:text-black/50 active:scale-95 inline-block">Find Your Pro</Link></li>
+          <li><Link href="/check-quote" className="hover:text-black/50 active:scale-95 inline-block">Price Check</Link></li>
+          <li><Link href="/services" className="hover:text-black/50 active:scale-95 inline-block">Find a Pro</Link></li>
           <li><Link href="/why-us" className="hover:text-black/50 active:scale-95 inline-block">Why Us</Link></li>
         </ul>
       </nav>

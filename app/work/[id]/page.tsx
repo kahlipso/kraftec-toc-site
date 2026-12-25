@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getWorkOrder } from '@/app/lib/work-orders';
 import PhotoGallery from '@/app/components/PhotoGallery';
+import { formatWorkOrderAmount, getCompanyWorkOrder } from '@/app/lib/company-work-orders';
 
 function formatPrice(amount: number) {
   return `$${amount.toLocaleString()}`;
@@ -13,6 +14,41 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (id.startsWith('company-')) {
+    const order = await getCompanyWorkOrder(id);
+    if (!order) notFound();
+
+    return (
+      <article className="mx-auto w-full max-w-5xl px-6 pb-20 pt-10">
+        <Link href="/work" className="text-sm font-semibold text-[#d01111] hover:underline">All work orders</Link>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-[#d01111]">Completed work</p>
+        <h1 className="mt-3 text-4xl font-bold tracking-tight text-black">{order.title}</h1>
+        <p className="mt-4 text-sm text-zinc-600">
+          {order.location ? `${order.location.city}, ${order.location.state}` : order.category} · Completed {order.completedDate}
+        </p>
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
+          <section>
+            <h2 className="text-lg font-semibold text-black">{order.services.length ? 'What we did' : 'Project category'}</h2>
+            {order.location && <p className="mt-3 text-sm text-zinc-600">{order.description}</p>}
+            {!order.services.length && <p className="mt-3 text-sm text-zinc-600">{order.category}</p>}
+            {order.services.length > 0 && (
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-zinc-600">
+                {order.services.map((service) => <li key={service}>{service}</li>)}
+              </ul>
+            )}
+          </section>
+          {order.recordedAmount !== null && (
+            <aside className="rounded-2xl bg-black p-6 text-white">
+              <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Recorded order amount</p>
+              <p className="mt-1 text-4xl font-bold tracking-tight">{formatWorkOrderAmount.format(order.recordedAmount)}</p>
+              <p className="mt-2 text-xs text-white/80">For the entire order, which may include other trades.</p>
+            </aside>
+          )}
+        </div>
+      </article>
+    );
+  }
+
   const order = await getWorkOrder(id);
 
   // Someone visited /work/<an id that doesn't exist> → show the not-found page.
@@ -38,7 +74,6 @@ export default async function Page({
             </span>
             <span className="font-medium text-zinc-700 hover:underline">{order.proName}</span>
           </Link>
-          <span>· {order.outcomeScore}% outcome score</span>
           <span>· 📍 {order.location.city}, {order.location.state} {order.location.zip}</span>
           <span>· Completed <span className="font-medium text-zinc-700">{order.completedDate}</span></span>
           <span>· Duration <span className="font-medium text-zinc-700">{order.duration}</span></span>

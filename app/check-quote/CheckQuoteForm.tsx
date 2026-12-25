@@ -11,13 +11,12 @@ type LineItem = { item: string; qty: string; cost: string };
 
 const emptyRow: LineItem = { item: '', qty: '1', cost: '' };
 
-function StepLabel({ n, title, optional }: { n: string; title: string; optional?: boolean }) {
+function StepLabel({ n, title }: { n: string; title: string }) {
   return (
     <div className="mt-12">
       <p className="text-xs font-semibold text-[#d01111]">{n}</p>
       <h2 className="mt-1 flex items-center gap-2 text-xl font-bold text-black">
         {title}
-        {optional && <span className="text-sm font-normal text-zinc-400">Optional</span>}
       </h2>
     </div>
   );
@@ -26,7 +25,6 @@ function StepLabel({ n, title, optional }: { n: string; title: string; optional?
 export default function CheckQuoteForm() {
   const [service, setService] = useState('');
   const [rows, setRows] = useState<LineItem[]>([{ ...emptyRow }, { ...emptyRow }, { ...emptyRow }]);
-  const [notes, setNotes] = useState('');
   const [fileName, setFileName] = useState('');
   const [pending, setPending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -51,7 +49,7 @@ export default function CheckQuoteForm() {
     }
 
     setPending(true);
-    const response = await checkQuote({ service, rows, notes });
+    const response = await checkQuote({ service, rows });
     setPending(false);
 
     if (response.ok) {
@@ -157,19 +155,6 @@ export default function CheckQuoteForm() {
           />
         </label>
       </div>
-
-      {/* Step 03 — notes */}
-      <StepLabel n="03" title="Anything else?" optional />
-      <p className="mt-1 text-sm text-zinc-500">
-        Context that might help — was it after-hours? An emergency? Was the unit really old?
-      </p>
-      <textarea
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        rows={3}
-        placeholder={'e.g. "My AC stopped cooling on a 110° day. They called it an emergency call."'}
-        className="mt-4 w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-black placeholder:text-gray-400 focus:border-gray-400 focus:outline-none"
-      />
 
       {/* Submit */}
       {errorMsg && (

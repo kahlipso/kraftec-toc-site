@@ -76,7 +76,7 @@ export async function updateWorkOrder(data: FormData) {
   await requireAdmin(); const id = value(data, 'id'); const totalPaid = Number(value(data, 'totalPaid'));
   if (!id || !Number.isFinite(totalPaid)) throw new Error('Enter a valid total paid.');
   const sql = getSql();
-  await sql`UPDATE work_orders SET title = ${value(data, 'title')}, description = ${value(data, 'description')}, total_paid = ${totalPaid}, outcome_score = ${Number(value(data, 'outcomeScore')) || 0}, verified_at_months = ${Number(value(data, 'verifiedAtMonths')) || 0}, is_published = ${data.get('isPublished') === 'on'}, updated_at = NOW() WHERE id = ${id}`;
+  await sql`UPDATE work_orders SET title = ${value(data, 'title')}, description = ${value(data, 'description')}, total_paid = ${totalPaid}, verified_at_months = ${Number(value(data, 'verifiedAtMonths')) || 0}, is_published = ${data.get('isPublished') === 'on'}, updated_at = NOW() WHERE id = ${id}`;
   revalidatePath('/admin'); revalidatePath('/admin/work-orders'); revalidatePath(`/admin/work-orders/${id}`); revalidatePath('/work'); revalidatePath(`/work/${id}`);
 }
 
@@ -102,7 +102,7 @@ export async function updatePro(data: FormData) {
       name = ${value(data, 'name')}, initials = ${value(data, 'initials')}, type = ${value(data, 'type')},
       location = ${value(data, 'location')}, contact_name = ${value(data, 'contactName')}, note = ${value(data, 'note')},
       trades = ${JSON.stringify(trades)}::jsonb, tags = ${JSON.stringify(tags)}::jsonb,
-      outcome_score = ${Number(value(data, 'outcomeScore')) || 0}, rating = ${Number(value(data, 'rating')) || 0},
+      rating = ${Number(value(data, 'rating')) || 0},
       years_operating = ${Number(value(data, 'yearsOperating')) || 0}, verified_jobs = ${Number(value(data, 'verifiedJobs')) || 0},
       lat = ${lat}, lng = ${lng}, service_radius_miles = ${serviceRadiusMiles}, status = ${status},
       verification = ${JSON.stringify(verification)}::jsonb, performance = ${JSON.stringify(performance)}::jsonb,
@@ -140,12 +140,12 @@ export async function createPro(data: FormData) {
   await sql`
     INSERT INTO pros (
       id, name, initials, type, location, contact_name, note, trades, tags,
-      lat, lng, service_radius_miles, status, outcome_score, rating, years_operating,
+      lat, lng, service_radius_miles, status, rating, years_operating,
       verified_jobs, verification, performance, reviews
     ) VALUES (
       ${id}, ${name}, ${initials}, ${value(data, 'type')}, ${location}, ${contactName}, ${value(data, 'note')},
       ${JSON.stringify(trades)}::jsonb, ${JSON.stringify(tags)}::jsonb,
-      ${lat}, ${lng}, ${serviceRadiusMiles}, 'idle', ${Number(value(data, 'outcomeScore')) || 0},
+      ${lat}, ${lng}, ${serviceRadiusMiles}, 'idle',
       ${Number(value(data, 'rating')) || 0}, ${Number(value(data, 'yearsOperating')) || 0},
       0, '[]'::jsonb, '[]'::jsonb, '[]'::jsonb
     )
@@ -241,8 +241,8 @@ export async function createWorkOrder(data: FormData) {
   const priceBreakdown = value(data, 'priceBreakdown').split('\n').map((line) => { const [label, ...rest] = line.split('|'); return { label: label?.trim(), value: rest.join('|').trim() }; }).filter((line) => line.label && line.value);
   const feedback = { initials: value(data, 'customerInitials') || 'KH', name: value(data, 'customerName') || 'Kraftec homeowner', meta: value(data, 'customerMeta') || 'Homeowner', reviewedNote: value(data, 'reviewedNote') || 'Awaiting follow-up', quote: value(data, 'feedbackQuote'), scores: [] };
   await sql`
-    INSERT INTO work_orders (id, booking_id, title, description, city, state, zip, completed_date, total_paid, pro_name, pro_initials, pro_id, photos, photo_count, verified_at_months, is_fair_price, headline, headline_highlight, outcome_score, duration, walked_into, what_we_did, price_breakdown, fair_range_note, feedback, is_published, updated_at)
-    VALUES (${id}, ${bookingId}, ${title}, ${value(data, 'description')}, ${city}, ${state}, ${zip}, ${completedDate}, ${totalPaid}, ${booking.pro_name as string}, ${booking.pro_initials as string}, ${booking.pro_id as string}, ${JSON.stringify(photos)}::jsonb, ${photos.length}, ${Number(value(data, 'verifiedAtMonths')) || 0}, ${data.get('isFairPrice') === 'on'}, ${value(data, 'headline') || title}, ${value(data, 'headlineHighlight')}, ${Number(value(data, 'outcomeScore')) || 0}, ${value(data, 'duration')}, ${value(data, 'walkedInto')}, ${JSON.stringify(steps)}::jsonb, ${JSON.stringify(priceBreakdown)}::jsonb, ${value(data, 'fairRangeNote')}, ${JSON.stringify(feedback)}::jsonb, ${data.get('isPublished') === 'on'}, NOW())
+    INSERT INTO work_orders (id, booking_id, title, description, city, state, zip, completed_date, total_paid, pro_name, pro_initials, pro_id, photos, photo_count, verified_at_months, is_fair_price, headline, headline_highlight, duration, walked_into, what_we_did, price_breakdown, fair_range_note, feedback, is_published, updated_at)
+    VALUES (${id}, ${bookingId}, ${title}, ${value(data, 'description')}, ${city}, ${state}, ${zip}, ${completedDate}, ${totalPaid}, ${booking.pro_name as string}, ${booking.pro_initials as string}, ${booking.pro_id as string}, ${JSON.stringify(photos)}::jsonb, ${photos.length}, ${Number(value(data, 'verifiedAtMonths')) || 0}, ${data.get('isFairPrice') === 'on'}, ${value(data, 'headline') || title}, ${value(data, 'headlineHighlight')}, ${value(data, 'duration')}, ${value(data, 'walkedInto')}, ${JSON.stringify(steps)}::jsonb, ${JSON.stringify(priceBreakdown)}::jsonb, ${value(data, 'fairRangeNote')}, ${JSON.stringify(feedback)}::jsonb, ${data.get('isPublished') === 'on'}, NOW())
   `;
   await sql`UPDATE bookings SET status = 'completed', updated_at = NOW() WHERE id = ${bookingId}`;
   revalidatePath('/admin'); revalidatePath('/admin/requests'); revalidatePath('/admin/work-orders'); redirect('/admin/work-orders');

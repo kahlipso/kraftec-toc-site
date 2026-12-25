@@ -4,10 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { usePlacesAutocomplete } from '@/app/lib/finder/usePlacesAutocomplete';
+import { takeAddress } from '@/app/lib/finder/booking-address';
 import { submitBooking } from './actions';
 import AuthModals from '@/app/components/AuthModals';
 import type { AuthenticatedCustomer } from '@/app/lib/auth';
-import type { DayColumn, SlotCell } from '@/app/types/booking';
+import type { BookingCatalogIds, DayColumn, SlotCell } from '@/app/types/booking';
 
 const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
@@ -17,8 +18,8 @@ type AuthStage = 'phone' | 'login' | 'register' | null;
 // Service-address input with Places autocomplete. Unlike find-pro (which needs
 // coordinates), booking only needs address TEXT — so free typing stays valid and
 // suggestions are a convenience. Both typing and picking update the parent.
-function AddressField({ onChange }: { onChange: (value: string) => void }) {
-  const { containerRef, value, setValue, suggestions, open, setOpen, choose } =
+function AddressField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { containerRef, setValue, suggestions, open, setOpen, choose } =
     usePlacesAutocomplete(({ label }) => onChange(label));
 
   return (
@@ -89,12 +90,16 @@ function StepBar({ active }: { active: number }) {
 
 export default function BookingFlow({
   proId,
+  catalog,
+  initialCustomer,
   proName,
   proInitials,
   contactName,
   availability,
 }: {
   proId: string;
+  catalog?: { ids: BookingCatalogIds; label: string };
+  initialCustomer: Pick<AuthenticatedCustomer, 'name' | 'phone'> | null;
   proName: string;
   proInitials: string;
   contactName: string;
@@ -105,7 +110,7 @@ export default function BookingFlow({
   // Locally-learned taken slots (e.g. we lost a race) layered over the server grid.
   const [takenIsos, setTakenIsos] = useState<Set<string>>(new Set());
 
-  const [customer, setCustomer] = useState<AuthenticatedCustomer | null>(null);
+  const [customer, setCustomer] = useState(initialCustomer);
   const [authStage, setAuthStage] = useState<AuthStage>(null);
   const [address, setAddress] = useState('');
   const [description, setDescription] = useState('');
@@ -123,6 +128,7 @@ export default function BookingFlow({
 
     const result = await submitBooking({
       proId,
+      catalog: catalog?.ids,
       slotIso: selected.slot.iso,
       address,
       description,
@@ -145,12 +151,21 @@ export default function BookingFlow({
     } else if (result.error === 'unauthenticated') {
       setAuthStage('phone');
       setErrorMsg('Please sign in to finish booking.');
+    } else if (result.error === 'invalid_selection') {
+      setErrorMsg('This selection is no longer available with this pro. Please change your selection.');
     } else if (result.error === 'missing_fields') {
       setErrorMsg('Please fill in your name and address.');
     } else {
       setErrorMsg('Something went wrong — please re-select your time slot.');
       setStep('time');
     }
+  }
+
+  function continueToDetails() {
+    const matchedAddress = takeAddress(proId, catalog?.ids);
+    if (matchedAddress) setAddress(matchedAddress);
+    if (customer) setStep('details');
+    else setAuthStage('phone');
   }
 
   function handleAuthenticated(authenticatedCustomer: AuthenticatedCustomer) {
@@ -163,6 +178,14 @@ export default function BookingFlow({
   const content = (
     <div>
       <StepBar active={activeIndex} />
+      {catalog && step !== 'done' && (
+        <p className="mt-5 text-center font-semibold break-words text-zinc-800">
+          {catalog.label}{' '}
+          <Link className="inline-flex min-h-11 items-center px-2 text-sm text-[#b80f0f] hover:underline" href="/services">
+            Change selection
+          </Link>
+        </p>
+      )}
 
       {/* ---------- Step 2: pick a time ---------- */}
       {step === 'time' && (
@@ -204,7 +227,7 @@ export default function BookingFlow({
                         onClick={() => {
                           setSelected({ slot, day: day.label });
                           setErrorMsg(null);
-                          setAuthStage('phone');
+                          continueToDetails();
                         }}
                         className={`rounded-xl border py-2.5 text-center text-sm transition ${
                           taken
@@ -236,7 +259,7 @@ export default function BookingFlow({
             <button
               type="button"
               disabled={!selected}
-              onClick={() => setAuthStage('phone')}
+              onClick={continueToDetails}
               className="rounded-full bg-[#d01111] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Continue{selected ? ` with ${selected.day} · ${selected.slot.label}` : ''} →
@@ -277,7 +300,7 @@ export default function BookingFlow({
             <div>
               <span className="mb-1.5 block text-sm font-medium text-black">Service address</span>
               {apiKey ? (
-                <AddressField onChange={setAddress} />
+                <AddressField value={address} onChange={setAddress} />
               ) : (
                 <input
                   value={address}

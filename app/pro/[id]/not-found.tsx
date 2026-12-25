@@ -11,7 +11,7 @@ export default function NotFound() {
         The contractor you&apos;re looking for doesn&apos;t exist or may no longer be listed.
       </p>
       <Link
-        href="/find-pro"
+        href="/services"
         className="mt-6 rounded-full bg-[#d01111] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#d01111]/90"
       >
         Find a pro →

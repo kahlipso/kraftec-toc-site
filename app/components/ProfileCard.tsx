@@ -13,8 +13,6 @@ export default function ProfileCard({ pro }: { pro: Pro }) {
     { label: 'EPA 608 cert',        value: pro.checks.epa608Cert },
   ];
 
-  const vsFairLabel = pro.vsFair >= 0 ? `+${pro.vsFair}%` : `${pro.vsFair}%`;
-
   return (
     <Link href={`/pro/${pro.id}`}>
       <div className="flex flex-wrap items-center gap-4 p-4 sm:gap-6 sm:p-5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm transition-all cursor-pointer">
@@ -49,15 +47,6 @@ export default function ProfileCard({ pro }: { pro: Pro }) {
           ))}
         </div>
 
-        {/* Outcome score */}
-        <div className="flex flex-col items-end shrink-0 min-w-[80px]">
-          <div className="flex items-baseline gap-0.5">
-            <span className="text-3xl font-medium text-black">{pro.outcomeScore}</span>
-            <span className="text-sm text-black">%</span>
-          </div>
-          <p className="text-xs text-gray-400 uppercase tracking-wide">Outcome Score</p>
-          <p className="text-xs text-gray-500">{vsFairLabel} vs fair</p>
-        </div>
 
       </div>
     </Link>

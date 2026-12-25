@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import WorkOrderCard from './WorkOrderCard';
-import { getRecentWorkOrders } from '@/app/lib/work-orders';
+import { getFeaturedCompanyWorkOrders } from '@/app/lib/company-work-orders';
 
 export default async function RecentWorkOrders() {
-  const orders = await getRecentWorkOrders();
+  const orders = await getFeaturedCompanyWorkOrders();
+  if (!orders.length) return null;
 
   return (
     <section className="w-full bg-[#f7f7f7] py-20">
@@ -19,8 +20,7 @@ export default async function RecentWorkOrders() {
               Real jobs. Real prices.
             </h2>
             <p className="mt-4 text-sm text-zinc-500">
-              Every job below was completed by a Kraftec-verified pro. Tap any card to see the
-              full story - what was wrong, what we did, what it cost.
+              Browse completed jobs, the services recorded on each order, and the recorded order amounts.
             </p>
           </div>
           <Link

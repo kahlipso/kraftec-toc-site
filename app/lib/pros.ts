@@ -24,7 +24,6 @@ function rowToProProfile(row: Record<string, unknown>): ProProfile {
     rating: row.rating as number,
     verifiedJobs: row.verified_jobs as number,
     tags: row.tags as string[],
-    outcomeScore: row.outcome_score as number,
     verification: row.verification as ProProfile['verification'],
     performance: row.performance as ProProfile['performance'],
     reviews: row.reviews as ProProfile['reviews'],

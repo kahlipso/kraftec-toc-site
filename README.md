@@ -72,3 +72,39 @@ Only an authenticated account whose email is included in `ADMIN_EMAILS` can acce
 ## Customer-table unification
 
 Kraftec uses `customers` as the single source of truth for both booking and login data. For an existing database that still has `customer_accounts`, deploy the unified-customer code and then run [`scripts/unify-customers.sql`](./scripts/unify-customers.sql) once in Neon. It copies credentials into `customers`, preserves valid sessions, and removes the duplicate table only after verification.
+
+## Company service catalog
+
+The `/services` directory uses `app/lib/catalog-presentation.json` and checks each category against its Neon business unit. HVAC has a category chooser. Category pages show published projects. Catalog search and individual service pages still use the underlying service and price records. The separate `company_catalog.category_trade` table is used for draft price ranges.
+
+### Publishing completed projects
+
+- The archive, detail pages and portfolios use every completed order linked to a visible category. The four `featuredOrders` entries in `app/lib/company-work-orders.ts` supply homepage picks and reviewed location and copy. Other projects use active catalog names only. Do not import private order notes, customer information or unapproved photos.
+- The initial Neon snapshot lacked `app_visible`. Its 250 matching order IDs were checked against the November 26, 2026 export and all were marked visible. Subsequent imports include the flag and require `app_visible = 1`. Apply the schema and refresh together using the importer.
+- The portfolio requires completed status and a real `finish_time`, with no substitute date. It matches through `order_service` and `service.category_id`, checks the business unit, and sorts by completion time then order ID, both descending. The recorded amount covers the whole order.
+- `bookingTrade` in the presentation mapping selects an existing finder trade. HVAC categories inherit HVAC. Leave unmapped specialties unset until supported. Pro profiles and booking validate the unit/category and matching capability. The booking description retains the validated category label because bookings have no category column.
+
+Run a local check against a dated full RDS export containing `manifest.json` and the four source CSVs:
+
+```powershell
+node scripts/import-company-catalog.mjs "D:\path\to\full-export" --check
+```
+
+For a staging import, provide the staging connection through `CATALOG_IMPORT_DATABASE_URL` in the process environment and run:
+
+```powershell
+node scripts/import-company-catalog.mjs "D:\path\to\full-export" --apply
+```
+
+Point the staging app's existing `DATABASE_URL` at the same database. The import creates and refreshes the `company_catalog` schema in one transaction. Use a fresh coherent export for each refresh. The importer projects pricing columns only and leaves the earlier snapshot in place if the refresh fails.
+
+Inspect candidate line-item ranges with:
+
+```sql
+SELECT *
+FROM company_catalog.draft_line_price_range
+WHERE trade_slug = 'hvac'
+ORDER BY sample_orders DESC, service_id, source;
+```
+
+The view reports the 25th percentile, median, and 75th percentile separately for each source price field. It uses positive amounts from completed, non-recall orders with quantity one, and averages repeated observations per service and order. Confirm payment semantics, sample thresholds, and the pricing population before publishing ranges into Check Quote. Existing quote benchmarks remain the active source during the pilot.

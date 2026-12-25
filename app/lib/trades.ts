@@ -1,6 +1,5 @@
-// The trades Kraftec covers. Shared so the homepage categories and the
-// Find Your Pro page use the same slugs (which also match the icon filenames in
-// public/category-icons/<slug>.svg).
+// Existing pro capabilities, legacy finder links and Price Check use these slugs.
+// The customer directory maps catalog IDs to these through bookingTrade.
 
 export type Trade = { name: string; slug: string };
 

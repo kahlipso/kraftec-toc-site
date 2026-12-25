@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
 import type { LatLng, ProPresence, ProStatus } from '@/app/types/finder';
 import Circle from './Circle';
@@ -83,10 +83,10 @@ function PanTo({ center }: { center: LatLng }) {
   // than a "have I run yet" flag) is immune to Strict Mode's dev-only double
   // effect invocation, which would otherwise treat the real first run as the
   // second one and zoom in immediately on load.
-  const initialCenter = useRef({ lat, lng }).current;
+  const initialCenter = useRef({ lat, lng });
   useEffect(() => {
     if (!map) return;
-    if (lat === initialCenter.lat && lng === initialCenter.lng) return;
+    if (lat === initialCenter.current.lat && lng === initialCenter.current.lng) return;
     map.panTo({ lat, lng });
     map.setZoom(14);
   }, [map, lat, lng, initialCenter]);
@@ -104,6 +104,8 @@ export default function LiveMap({
   mapId: string;
   onProClick: (pro: MapPro) => void;
 }) {
+  // Attach overlays after the base map renders successfully.
+  const [ready, setReady] = useState(false);
   return (
     <Map
       mapId={mapId}
@@ -112,34 +114,39 @@ export default function LiveMap({
       gestureHandling="cooperative"
       disableDefaultUI
       clickableIcons={false}
+      onTilesLoaded={() => setReady(true)}
       className="size-full"
     >
-      <PanTo center={center} />
+      {ready && (
+        <>
+          <PanTo center={center} />
 
-      {pros.map((pro) => (
-        <Circle
-          key={`radius-${pro.id}`}
-          center={pro.position}
-          radiusMiles={pro.radiusMiles}
-          color={statusColors[pro.status]}
-          dimmed={!pro.inRange}
-        />
-      ))}
+          {pros.map((pro) => (
+            <Circle
+              key={`radius-${pro.id}`}
+              center={pro.position}
+              radiusMiles={pro.radiusMiles}
+              color={statusColors[pro.status]}
+              dimmed={!pro.inRange}
+            />
+          ))}
 
-      <AdvancedMarker position={center} title="You">
-        <HomeMarker />
-      </AdvancedMarker>
+          <AdvancedMarker position={center} title="You">
+            <HomeMarker />
+          </AdvancedMarker>
 
-      {pros.map((pro) => (
-        <AdvancedMarker
-          key={pro.id}
-          position={pro.position}
-          title={pro.name}
-          onClick={() => onProClick(pro)}
-        >
-          <ProMarker pro={pro} />
-        </AdvancedMarker>
-      ))}
+          {pros.map((pro) => (
+            <AdvancedMarker
+              key={pro.id}
+              position={pro.position}
+              title={pro.name}
+              onClick={() => onProClick(pro)}
+            >
+              <ProMarker pro={pro} />
+            </AdvancedMarker>
+          ))}
+        </>
+      )}
     </Map>
   );
 }

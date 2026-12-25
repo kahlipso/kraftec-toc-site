@@ -63,7 +63,6 @@ export default async function TechnicianPage({ params }: { params: Promise<{ id:
         <section className={section}>
           <h3 className="text-lg font-bold">Reputation</h3>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className={label}>Outcome score <span className="font-normal text-zinc-400">%</span><input name="outcomeScore" inputMode="numeric" defaultValue={pro.outcomeScore} className={field} /></label>
             <label className={label}>Verified jobs<input name="verifiedJobs" inputMode="numeric" defaultValue={pro.verifiedJobs} className={field} /></label>
           </div>
           <label className="mt-4 block text-sm font-medium">Profile note<textarea name="note" rows={4} defaultValue={pro.note} className={field} /></label>

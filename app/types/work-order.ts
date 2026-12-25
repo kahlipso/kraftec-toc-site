@@ -33,7 +33,6 @@ export type WorkOrder = {
   // --- Detail-page fields ---
   headline: string; // long title, e.g. "Full AC system replacement — 3-ton"
   headlineHighlight: string; // red italic part, e.g. "Carrier heat pump"
-  outcomeScore: number; // e.g. 96
   duration: string; // e.g. "4 hr 20 min"
   walkedInto: string; // "What we walked into" narrative
   whatWeDid: string[]; // "What we did" bullet list

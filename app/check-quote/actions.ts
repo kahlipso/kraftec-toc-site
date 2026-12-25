@@ -81,7 +81,7 @@ async function generateQuestions(
 export async function checkQuote(input: {
   service: string;
   rows: QuoteRowInput[];
-  notes: string;
+  notes?: string;
 }): Promise<QuoteCheckResult> {
   if (!isTrade(input.service)) return { ok: false, error: 'invalid_service' };
 
@@ -89,7 +89,7 @@ export async function checkQuote(input: {
   const analysis = analyzeQuote(input.service, input.rows, benchmarkSet);
   if (!analysis) return { ok: false, error: 'no_priced_lines' };
 
-  const aiQuestions = await generateQuestions(analysis, input.notes);
+  const aiQuestions = await generateQuestions(analysis, input.notes ?? '');
   const questions = aiQuestions ?? benchmarkSet[input.service].cannedQuestions;
 
   return { ...analysis, ok: true, questions, aiGenerated: aiQuestions !== null };

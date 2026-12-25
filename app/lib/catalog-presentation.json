@@ -1,0 +1,746 @@
+{
+    "trades":  [
+                   {
+                       "slug":  "hvac",
+                       "bookingTrade":  "hvac",
+                       "sourceId":  "3",
+                       "unitId":  "3",
+                       "unitName":  "HVAC",
+                       "sourceName":  "HVAC",
+                       "label":  "Heating \u0026 Cooling",
+                       "group":  "Home systems",
+                       "icon":  "hvac",
+                       "description":  "HVAC, AC \u0026 heating",
+                       "visible":  true,
+                       "featuredOrder":  1,
+                       "aliases":  [
+                                       "AC",
+                                       "air conditioner",
+                                       "ac isnt cooling",
+                                       "not cooling",
+                                       "furnace",
+                                       "heater"
+                                   ]
+                   },
+                   {
+                       "slug":  "plumbing",
+                       "bookingTrade":  "plumbing",
+                       "sourceId":  "61",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Plumbing",
+                       "label":  "Plumbing",
+                       "group":  "Home systems",
+                       "icon":  "plumbing",
+                       "description":  "Leaks \u0026 drains",
+                       "visible":  true,
+                       "featuredOrder":  2,
+                       "aliases":  [
+                                       "faucet",
+                                       "toilet",
+                                       "pipe leak",
+                                       "clogged drain"
+                                   ]
+                   },
+                   {
+                       "slug":  "electrical",
+                       "bookingTrade":  "electrical",
+                       "sourceId":  "62",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Electrical",
+                       "label":  "Electrical",
+                       "group":  "Home systems",
+                       "icon":  "electrical",
+                       "description":  "Outlets \u0026 wiring",
+                       "visible":  true,
+                       "featuredOrder":  3,
+                       "aliases":  [
+                                       "outlet",
+                                       "socket",
+                                       "breaker",
+                                       "outlet stopped working",
+                                       "wiring"
+                                   ]
+                   },
+                   {
+                       "slug":  "appliances",
+                       "sourceId":  "70",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Appliances",
+                       "label":  "Appliances",
+                       "group":  "Home systems",
+                       "icon":  "appliance",
+                       "description":  "Home appliances",
+                       "visible":  true,
+                       "featuredOrder":  5,
+                       "aliases":  [
+                                       "washer",
+                                       "dryer",
+                                       "fridge",
+                                       "dishwasher",
+                                       "oven"
+                                   ]
+                   },
+                   {
+                       "slug":  "drywall",
+                       "sourceId":  "64",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Drywall \u0026 Paint",
+                       "label":  "Drywall \u0026 Paint",
+                       "group":  "Interior repairs",
+                       "icon":  "paint",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "windows",
+                       "sourceId":  "66",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Windows and Blinds",
+                       "label":  "Windows \u0026 Blinds",
+                       "group":  "Interior repairs",
+                       "icon":  "window",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "doors",
+                       "sourceId":  "67",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Doors \u0026 Locks",
+                       "label":  "Doors \u0026 Locks",
+                       "group":  "Interior repairs",
+                       "icon":  "door",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "cabinet",
+                       "sourceId":  "71",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Cabinet",
+                       "label":  "Cabinets",
+                       "group":  "Interior repairs",
+                       "icon":  "cabinet",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "flooring",
+                       "sourceId":  "75",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Flooring",
+                       "label":  "Flooring",
+                       "group":  "Interior repairs",
+                       "icon":  "floor",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "countertop",
+                       "sourceId":  "81",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Countertop",
+                       "label":  "Countertops",
+                       "group":  "Interior repairs",
+                       "icon":  "countertop",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "fence",
+                       "sourceId":  "65",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Fence",
+                       "label":  "Fences",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "fence",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "garage",
+                       "sourceId":  "68",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Garage Door/Opener",
+                       "label":  "Garage Doors \u0026 Openers",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "garage",
+                       "description":  "Garage doors \u0026 springs",
+                       "visible":  true,
+                       "featuredOrder":  6,
+                       "aliases":  [
+                                       "garage door spring",
+                                       "broken garage door spring",
+                                       "opener"
+                                   ]
+                   },
+                   {
+                       "slug":  "deck",
+                       "sourceId":  "72",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Deck",
+                       "label":  "Decks",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "deck",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "wall",
+                       "sourceId":  "73",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Exterior Wall",
+                       "label":  "Exterior Walls",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "wall",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "fireplace",
+                       "sourceId":  "74",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Fireplace/Chimney",
+                       "label":  "Fireplaces \u0026 Chimneys",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "fireplace",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "foundation",
+                       "sourceId":  "76",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Foundation",
+                       "label":  "Foundation",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "foundation",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "roof",
+                       "bookingTrade":  "roofing",
+                       "sourceId":  "79",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Roof",
+                       "label":  "Roofing",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "roof",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "siding",
+                       "sourceId":  "80",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Siding/Stucco/Brick",
+                       "label":  "Siding, Stucco \u0026 Brick",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "wall",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "concrete",
+                       "sourceId":  "82",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Concrete/Asphalt",
+                       "label":  "Concrete \u0026 Asphalt",
+                       "group":  "Exterior \u0026 structures",
+                       "icon":  "concrete",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "irrigation",
+                       "sourceId":  "77",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Irrigation",
+                       "label":  "Irrigation",
+                       "group":  "Outdoor \u0026 yard",
+                       "icon":  "irrigation",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "landscape",
+                       "bookingTrade":  "landscaping",
+                       "sourceId":  "78",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Landscape",
+                       "label":  "Landscaping",
+                       "group":  "Outdoor \u0026 yard",
+                       "icon":  "landscape",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "pest",
+                       "sourceId":  "83",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Pest Control",
+                       "label":  "Pest Control",
+                       "group":  "Outdoor \u0026 yard",
+                       "icon":  "pest",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "pool",
+                       "sourceId":  "84",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Pool",
+                       "label":  "Pool Services",
+                       "group":  "Outdoor \u0026 yard",
+                       "icon":  "pool",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "handyman",
+                       "bookingTrade":  "handyperson",
+                       "sourceId":  "69",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "General Handyman",
+                       "label":  "General Handyman",
+                       "group":  "General maintenance",
+                       "icon":  "handyman",
+                       "description":  "General home repairs",
+                       "visible":  true,
+                       "featuredOrder":  4,
+                       "aliases":  [
+                                       "small repairs",
+                                       "assembly"
+                                   ]
+                   },
+                   {
+                       "slug":  "maintenance",
+                       "sourceId":  "85",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Maintenance",
+                       "label":  "Maintenance",
+                       "group":  "General maintenance",
+                       "icon":  "maintenance",
+                       "description":  null,
+                       "visible":  true,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "amg",
+                       "sourceId":  "63",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Discoloration/AMG",
+                       "label":  "Discoloration/AMG",
+                       "group":  "Pending company review",
+                       "icon":  "handyman",
+                       "description":  null,
+                       "visible":  false,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "diagnosis",
+                       "sourceId":  "86",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Diagnosis and Trip Fee",
+                       "label":  "Diagnosis \u0026 Service Visits",
+                       "group":  "Pending company review",
+                       "icon":  "maintenance",
+                       "description":  null,
+                       "visible":  false,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   },
+                   {
+                       "slug":  "materials",
+                       "sourceId":  "87",
+                       "unitId":  "6",
+                       "unitName":  "General Handyman",
+                       "sourceName":  "Materials",
+                       "label":  "Materials",
+                       "group":  "Pending company review",
+                       "icon":  "concrete",
+                       "description":  null,
+                       "visible":  false,
+                       "featuredOrder":  0,
+                       "aliases":  [
+
+                                   ]
+                   }
+               ],
+    "hvacCategories":  [
+                           {
+                               "slug":  "diagnosis-labor",
+                               "sourceId":  "12",
+                               "unitId":  "3",
+                               "sourceName":  "Diagnosis\u0026Labor",
+                               "label":  "Diagnosis\u0026Labor",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "coils",
+                               "sourceId":  "15",
+                               "unitId":  "3",
+                               "sourceName":  "Coils",
+                               "label":  "Coils",
+                               "icon":  "coil",
+                               "visible":  true,
+                               "aliases":  [
+                                               "condenser coil cleaning"
+                                           ]
+                           },
+                           {
+                               "slug":  "controls",
+                               "sourceId":  "16",
+                               "unitId":  "3",
+                               "sourceName":  "Controls",
+                               "label":  "Controls",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "drains",
+                               "sourceId":  "17",
+                               "unitId":  "3",
+                               "sourceName":  "Drain \u0026 Pumps",
+                               "label":  "Drains \u0026 Pumps",
+                               "icon":  "plumbing",
+                               "visible":  true,
+                               "aliases":  [
+                                               "condensate drain",
+                                               "pump"
+                                           ]
+                           },
+                           {
+                               "slug":  "hvac-electrical",
+                               "sourceId":  "18",
+                               "unitId":  "3",
+                               "sourceName":  "Electrical",
+                               "label":  "Electrical",
+                               "icon":  "electrical",
+                               "visible":  true,
+                               "aliases":  [
+                                               "hvac electrical"
+                                           ]
+                           },
+                           {
+                               "slug":  "gas",
+                               "sourceId":  "20",
+                               "unitId":  "3",
+                               "sourceName":  "Gas",
+                               "label":  "Gas",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "inducers-pressure-switches",
+                               "sourceId":  "22",
+                               "unitId":  "3",
+                               "sourceName":  "Inducers \u0026 Pressure Switches",
+                               "label":  "Inducers \u0026 Pressure Switches",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "refrigerant",
+                               "sourceId":  "24",
+                               "unitId":  "3",
+                               "sourceName":  "Refrigerant",
+                               "label":  "Refrigerant",
+                               "icon":  "drop",
+                               "visible":  true,
+                               "aliases":  [
+                                               "refrigerant leak"
+                                           ]
+                           },
+                           {
+                               "slug":  "special-repairs",
+                               "sourceId":  "25",
+                               "unitId":  "3",
+                               "sourceName":  "Special Repairs",
+                               "label":  "Special Repairs",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "thermostat",
+                               "sourceId":  "26",
+                               "unitId":  "3",
+                               "sourceName":  "Thermostat",
+                               "label":  "Thermostats",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+                                               "temperature control"
+                                           ]
+                           },
+                           {
+                               "slug":  "system-installation",
+                               "sourceId":  "29",
+                               "unitId":  "3",
+                               "sourceName":  "System Installation",
+                               "label":  "System Installation",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "motors",
+                               "sourceId":  "30",
+                               "unitId":  "3",
+                               "sourceName":  "Motors \u0026 Capacitor",
+                               "label":  "Motors \u0026 Capacitors",
+                               "icon":  "motor",
+                               "visible":  true,
+                               "aliases":  [
+                                               "capacitor",
+                                               "fan motor"
+                                           ]
+                           },
+                           {
+                               "slug":  "refrigerant-coil-compressor",
+                               "sourceId":  "31",
+                               "unitId":  "3",
+                               "sourceName":  "Refrigerant/Coil/Compressor",
+                               "label":  "Refrigerant/Coil/Compressor",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "electrical-controls",
+                               "sourceId":  "32",
+                               "unitId":  "3",
+                               "sourceName":  "Electrical/Controls",
+                               "label":  "Electrical/Controls",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "duct",
+                               "sourceId":  "33",
+                               "unitId":  "3",
+                               "sourceName":  "Ductwork",
+                               "label":  "Ductwork",
+                               "icon":  "duct",
+                               "visible":  true,
+                               "aliases":  [
+                                               "air duct",
+                                               "vents"
+                                           ]
+                           },
+                           {
+                               "slug":  "furnace-gas-heating",
+                               "sourceId":  "34",
+                               "unitId":  "3",
+                               "sourceName":  "Furnace Gas Heating",
+                               "label":  "Furnace Gas Heating",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "temperature-control",
+                               "sourceId":  "35",
+                               "unitId":  "3",
+                               "sourceName":  "Temperature Control",
+                               "label":  "Temperature Control",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "duct-plenum",
+                               "sourceId":  "56",
+                               "unitId":  "3",
+                               "sourceName":  "Duct \u0026 Plenum",
+                               "label":  "Duct \u0026 Plenum",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "zones-controls",
+                               "sourceId":  "57",
+                               "unitId":  "3",
+                               "sourceName":  "Zones Controls",
+                               "label":  "Zones Controls",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "preventative-service",
+                               "sourceId":  "58",
+                               "unitId":  "3",
+                               "sourceName":  "Preventative Service",
+                               "label":  "Preventative Service",
+                               "icon":  "hvac",
+                               "visible":  true,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "special-service-fee",
+                               "sourceId":  "59",
+                               "unitId":  "3",
+                               "sourceName":  "Special Service Fee",
+                               "label":  "Special Service Fee",
+                               "icon":  "hvac",
+                               "visible":  false,
+                               "aliases":  [
+
+                                           ]
+                           },
+                           {
+                               "slug":  "materials",
+                               "sourceId":  "60",
+                               "unitId":  "3",
+                               "sourceName":  "Materials",
+                               "label":  "Materials",
+                               "icon":  "hvac",
+                               "visible":  false,
+                               "aliases":  [
+
+                                           ]
+                           }
+                       ]
+}

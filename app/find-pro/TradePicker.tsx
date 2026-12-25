@@ -1,21 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import Link from 'next/link';
 import { APIProvider } from '@vis.gl/react-google-maps';
+import { useMapsAuthFailure } from '@/app/lib/finder/useMapsAuthFailure';
 import { usePlacesAutocomplete } from '@/app/lib/finder/usePlacesAutocomplete';
-import { trades } from '@/app/lib/trades';
+import type { Trade } from '@/app/lib/trades';
+import type { BookingCatalogIds } from '@/app/types/booking';
 import MatchOverlay from './MatchOverlay';
 
 const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-type Picked = { lat: number; lng: number; label: string };
+type Picked = { lat: number; lng: number; label: string; streetAddress?: string };
 
 // The find-pro address bar: same engine as the hero (usePlacesAutocomplete),
 // different body. Reports a confirmed pick up to TradePicker via onPick.
 function AddressSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
   const { containerRef, value, setValue, suggestions, open, setOpen, choose } =
-    usePlacesAutocomplete(({ location, label }) => onPick({ ...location, label }));
+    usePlacesAutocomplete(({ location, label, streetAddress }) => onPick({ ...location, label, streetAddress }));
 
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1">
@@ -60,101 +62,64 @@ function AddressSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
   );
 }
 
-export default function TradePicker({ initialTrade }: { initialTrade: string | null }) {
-  const [selected, setSelected] = useState<string | null>(initialTrade);
+export default function TradePicker({ trade, catalog, label, problem }: {
+  trade: Trade;
+  catalog?: BookingCatalogIds;
+  label?: string;
+  problem?: string;
+}) {
+  const mapsAuthFailed = useMapsAuthFailure();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [searching, setSearching] = useState(false);
 
-  const selectedTrade = trades.find((t) => t.slug === selected);
-  const canSearch = Boolean(selectedTrade && picked);
-
   return (
-    <div className="mt-10">
-      <p className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#d01111]">
-        <span className="size-2 rounded-full bg-[#d01111]" />
-        What trade do you need?
-      </p>
-
-      {/* Trade tiles */}
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
-        {trades.map((trade) => {
-          const isSelected = selected === trade.slug;
-          return (
-            <button
-              key={trade.slug}
-              type="button"
-              onClick={() => setSelected(trade.slug)}
-              aria-pressed={isSelected}
-              className={`relative flex w-[78px] h-[78px] flex-col items-center gap-2 rounded-2xl border p-3 transition ${
-                isSelected
-                  ? 'border-[#d01111] bg-[#d01111]/5'
-                  : 'border-gray-200 bg-white hover:border-gray-300'
-              }`}
-            >
-              {isSelected && (
-                <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-[#d01111] text-white">
-                  <svg className="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="m2.5 6.5 2.5 2.5 4.5-5.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-              )}
-              <Image
-                src={`/category-icons/${trade.slug}.svg`}
-                alt=""
-                width={40}
-                height={40}
-                unoptimized
-                className="size-9"
-              />
-              <span className={`text-[11px] font-medium ${isSelected ? 'text-[#d01111]' : 'text-zinc-600'}`}>
-                {trade.name}
-              </span>
-            </button>
-          );
-        })}
+    <section className="mt-8">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 text-center">
+        <h2 className="min-w-0 break-words text-lg font-bold">{label ?? trade.name}</h2>
+        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-[#b80f0f] hover:underline" href="/services">
+          Change selection
+        </Link>
       </div>
+      {problem && <p className="break-words text-center text-sm text-zinc-700">Search: {problem}</p>}
 
-      {/* Address search — appears once a trade is selected */}
-      {selectedTrade && (
-        apiKey ? (
-          <APIProvider apiKey={apiKey}>
-            <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
-              <AddressSearch onPick={setPicked} />
-              <button
-                type="button"
-                disabled={!canSearch}
-                onClick={() => setSearching(true)}
-                className="shrink-0 rounded-full bg-[#d01111] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Find pros →
-              </button>
-            </div>
-          </APIProvider>
-        ) : (
+      {apiKey && !mapsAuthFailed ? (
+        <APIProvider apiKey={apiKey}>
           <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
-            <div className="flex flex-1 items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-3">
-              <input
-                placeholder="Address search requires the Maps key"
-                disabled
-                aria-label="Search address"
-          className="min-w-0 flex-1 bg-transparent text-sm text-black placeholder:text-gray-400"
-              />
-            </div>
-            <button disabled className="shrink-0 rounded-full bg-[#d01111] px-6 py-3 text-sm font-semibold text-white opacity-40">
+            <AddressSearch onPick={setPicked} />
+            <button
+              type="button"
+              disabled={!picked}
+              onClick={() => setSearching(true)}
+              className="shrink-0 rounded-full bg-[#d01111] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            >
               Find pros →
             </button>
           </div>
-        )
+        </APIProvider>
+      ) : (
+        <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
+          <div className="flex flex-1 items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-3">
+            <input
+              placeholder="Address search is currently unavailable"
+              disabled
+              aria-label="Search address"
+              className="min-w-0 flex-1 bg-transparent text-sm text-black placeholder:text-gray-400"
+            />
+          </div>
+          <button disabled className="shrink-0 rounded-full bg-[#d01111] px-6 py-3 text-sm font-semibold text-white opacity-40">
+            Find pros →
+          </button>
+        </div>
       )}
 
-      {/* The match pop-up — mounting it starts the search */}
-      {searching && selectedTrade && picked && (
+      {searching && picked && (
         <MatchOverlay
-          trade={selectedTrade}
+          trade={trade}
+          catalog={catalog}
           location={picked}
           onClose={() => setSearching(false)}
         />
       )}
-    </div>
+    </section>
   );
 }

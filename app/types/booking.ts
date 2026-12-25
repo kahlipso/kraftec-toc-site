@@ -17,9 +17,11 @@ export type DayColumn = {
   slots: SlotCell[];
 };
 
+export type BookingCatalogIds = { unitId: string; categoryId: string; serviceId?: string };
+
 export type BookingResult =
   | { ok: true; welcomeBack: boolean }
-  | { ok: false; error: 'invalid_phone' | 'invalid_slot' | 'slot_taken' | 'missing_fields' | 'unauthenticated' };
+  | { ok: false; error: 'invalid_phone' | 'invalid_selection' | 'invalid_slot' | 'slot_taken' | 'missing_fields' | 'unauthenticated' };
 
 export type CustomerBooking = {
   id: string;

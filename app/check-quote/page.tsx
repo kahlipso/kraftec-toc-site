@@ -1,51 +1,43 @@
 import { requireQuoteChecker } from '@/app/lib/quote-availability';
-import CatalogSelection from '@/app/components/catalog/CatalogSelection';
-import type { BrowseQuery } from '@/app/lib/service-browse';
+import Link from 'next/link';
+import { hvac, readCatalogHandoff, type BrowseQuery } from '../lib/service-browse';
 import CheckQuoteForm from './CheckQuoteForm';
+import { directory, suggestionCatalog } from './store';
 
-const perks = ['Free forever', 'Stays anonymous', 'Result in seconds'];
+export const metadata = { title: 'Price Check | Kraftec' };
 
-function Check() {
+async function QuoteEntry({ query }: { query: BrowseQuery }) {
+  const data = await Promise.all([directory(), readCatalogHandoff(query)]).catch(() => null);
+  if (!data?.[0].trades.length) {
+    return (
+      <p role="alert" className="mt-8 rounded-xl border border-zinc-200 p-5">
+        The service directory is temporarily unavailable. <Link href="/check-quote" className="underline">Try again</Link>
+      </p>
+    );
+  }
+  const [{ trades, options }, selection] = data;
+  const catalog = await suggestionCatalog(options).catch(() => []);
   return (
-    <svg className="size-3.5 shrink-0 text-[#d01111]" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="m2.5 7.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <CheckQuoteForm catalog={catalog} key={selection?.href ?? 'new'} trades={trades}
+      hvacCategories={options.filter(c => c.unitId === hvac.unitId)}
+      initial={selection && {
+        ...selection.ids, item: selection.ids.serviceId ? selection.name : selection.problem,
+      }} />
   );
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<BrowseQuery> }) {
   requireQuoteChecker();
-  const query = await searchParams;
-  const catalogSelection = 'unitId' in query || 'categoryId' in query || 'serviceId' in query;
   return (
-    <div className="bg-white pb-20">
-      <div className="mx-auto max-w-2xl px-6 pt-12">
-        {/* Intro */}
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#d01111]">
-          <span className="size-2 rounded-full bg-[#d01111]" />
-          Check a Quote
-        </p>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight text-black sm:text-5xl">
-          Is your quote <span className="italic text-[#d01111]">fair?</span>
-        </h1>
-        <p className="mt-4 text-base text-zinc-500">
-          Share what you were quoted. We compare it against verified jobs in your area and tell you
-          whether you&apos;re being charged a fair price.
-        </p>
-
-        {/* Perks */}
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-          {perks.map((perk) => (
-            <span key={perk} className="flex items-center gap-1.5 text-sm text-zinc-600">
-              <Check />
-              {perk}
-            </span>
-          ))}
-        </div>
-
-        {/* Form */}
-        {catalogSelection ? <CatalogSelection query={query} workflow="quote" /> : <CheckQuoteForm />}
-      </div>
+    <div className="mx-auto max-w-3xl px-4 pt-8 pb-20 text-black sm:px-6 sm:pt-12">
+      <p className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#c51010] uppercase">
+        <span className="size-2 rounded-full bg-[#d01111]" /> Price Check
+      </p>
+      <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Check your quote</h1>
+      <p className="mt-3 max-w-xl leading-relaxed text-zinc-600">
+        Compare each item with prices recorded on completed Kraftec jobs. No account needed.
+      </p>
+      <QuoteEntry query={await searchParams} />
     </div>
   );
 }

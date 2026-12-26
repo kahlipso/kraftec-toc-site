@@ -26,6 +26,11 @@ export default async function Page({
         <p className="mt-4 text-sm text-zinc-600">
           {order.location ? `${order.location.city}, ${order.location.state}` : order.category} · Completed {order.completedDate}
         </p>
+        {order.photos.length > 0 && (
+          <div className="mt-8">
+            <PhotoGallery photos={order.photos} />
+          </div>
+        )}
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
           <section>
             <h2 className="text-lg font-semibold text-black">{order.services.length ? 'What we did' : 'Project category'}</h2>

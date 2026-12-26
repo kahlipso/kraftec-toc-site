@@ -3,9 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 
-// Work-order photo gallery: a 3-tile preview that opens a full-screen lightbox
-// of all the photos. The counts come straight from `photos.length`, so they're
-// always accurate. Empty `photos` falls back to plain gradient tiles.
+// A single photo has no implied stage. Pairs are ordered before, then after.
 export default function PhotoGallery({ photos }: { photos: string[] }) {
   const total = photos.length;
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -44,54 +42,55 @@ export default function PhotoGallery({ photos }: { photos: string[] }) {
     );
   }
 
+  const layout = total === 1 ? 'h-72 sm:h-[392px]'
+    : total === 2 ? 'h-60 grid-cols-2 sm:h-[392px]'
+    : 'h-[392px] grid-cols-1 sm:grid-cols-[1.7fr_1fr] sm:grid-rows-2';
+
   return (
     <>
-      {/* Preview tiles */}
-      <div className="grid h-[392px] grid-cols-1 gap-3 sm:grid-cols-[1.7fr_1fr] sm:grid-rows-2">
-        {/* Before — big left tile */}
-        <button
-          type="button"
-          onClick={() => setOpenIndex(0)}
-          className="group relative row-span-1 overflow-hidden rounded-2xl bg-gradient-to-br from-slate-300 to-stone-400 sm:row-span-2"
-        >
-          <Image src={photos[0]} alt="Before" fill sizes="(min-width:1024px) 640px, 100vw" className="object-cover" />
-          <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
-          <span className="absolute left-4 top-4 z-10 rounded-md bg-black/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-            Before
-          </span>
-        </button>
+      <div className={`grid gap-3 ${layout}`}>
+        {photos.slice(0, 2).map((src, index) => {
+          const stage = index === 0 ? 'Before' : 'After';
+          return (
+            <button
+              key={src}
+              type="button"
+              aria-label={total === 1 ? 'View project photo' : `View ${stage.toLowerCase()} photo`}
+              onClick={() => setOpenIndex(index)}
+              className={`group relative overflow-hidden rounded-2xl bg-zinc-100 ${total > 2 && index === 0 ? 'sm:row-span-2' : ''}`}
+            >
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes={total === 1 ? '(min-width:1024px) 976px, 100vw' : '(min-width:1024px) 640px, 100vw'}
+                className="object-cover"
+              />
+              <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
+              {total > 1 && (
+                <span className={`absolute left-3 top-3 rounded-md px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white ${index === 0 ? 'bg-black/70' : 'bg-[#d01111]'}`}>
+                  {stage}
+                </span>
+              )}
+            </button>
+          );
+        })}
 
-        {/* After — top-right tile */}
-        <button
-          type="button"
-          onClick={() => setOpenIndex(total > 1 ? 1 : 0)}
-          className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-200 to-slate-300"
-        >
-          {photos[1] && (
-            <Image src={photos[1]} alt="After" fill sizes="(min-width:1024px) 320px, 100vw" className="object-cover" />
-          )}
-          <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
-          <span className="absolute left-4 top-4 z-10 rounded-md bg-[#d01111] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-            After
-          </span>
-        </button>
-
-        {/* View all — bottom-right tile */}
-        <button
-          type="button"
-          onClick={() => setOpenIndex(0)}
-          className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-stone-300 to-stone-400"
-        >
-          {photos[2] && (
+        {total > 2 && (
+          <button
+            type="button"
+            onClick={() => setOpenIndex(0)}
+            className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-stone-300 to-stone-400"
+          >
             <Image src={photos[2]} alt="" fill sizes="(min-width:1024px) 320px, 100vw" className="object-cover" />
-          )}
-          <span className="absolute inset-0 bg-black/35 transition-colors group-hover:bg-black/50" />
-          <span className="absolute inset-0 z-10 flex items-center justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black shadow-md transition group-hover:scale-105">
-              📷 View all {total} photos
+            <span className="absolute inset-0 bg-black/35 transition-colors group-hover:bg-black/50" />
+            <span className="absolute inset-0 z-10 flex items-center justify-center">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black shadow-md transition group-hover:scale-105">
+                📷 View all {total} photos
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        )}
       </div>
 
       {/* Lightbox */}

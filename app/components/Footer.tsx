@@ -20,37 +20,14 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-2 gap-x-5 gap-y-8 sm:w-auto sm:grid-cols-3 sm:gap-10 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
-
-          <div>
-            <h2 className="text-xl text-black font-semibold">Features</h2>
-            <ul className="flex flex-col gap-2 text-base text-taupe-500 py-3">
-              <li><Link href="/">Core features</Link></li>
-              <li><Link href="/">Pro experience</Link></li>
-              <li><Link href="/">Integrations</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-xl text-black font-semibold">Learn more</h2>
-            <ul className="flex flex-col gap-2 text-sm text-gray-500 py-3">
-              <li><Link href="/">Blog</Link></li>
-              <li><Link href="/">Case studies</Link></li>
-              <li><Link href="/">Customer stories</Link></li>
-              <li><Link href="/">Best practices</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-xl text-black font-semibold">Support</h2>
-            <ul className="flex flex-col gap-2 text-sm text-gray-500 py-3">
-              <li><Link href="/">Contact</Link></li>
-              <li><Link href="/">Support</Link></li>
-              <li><Link href="/privacy">Privacy Policy</Link></li>
-              <li><Link href="/terms">Terms of Service</Link></li>
-            </ul>
-          </div>
-
+        <div className="w-full sm:w-auto [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+          <h2 className="text-xl text-black font-semibold">Support</h2>
+          <ul className="flex flex-col gap-2 text-sm text-gray-500 py-3">
+            <li><Link href="/">Contact</Link></li>
+            <li><Link href="/">Support</Link></li>
+            <li><Link href="/privacy">Privacy Policy</Link></li>
+            <li><Link href="/terms">Terms of Service</Link></li>
+          </ul>
         </div>
 
       </div>

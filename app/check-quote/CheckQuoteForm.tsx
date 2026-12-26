@@ -1,175 +1,153 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useRef, useState, useTransition } from 'react';
+import type { Comparison, QuoteCategory, QuoteRow } from '../types/quote';
+import { maxRows, parseTotal } from '../lib/quote-analysis';
+import ServiceInput from './ServiceInput';
+import { catalogIndex, type CatalogRow } from './matching';
 import { checkQuote } from './actions';
-import QuoteResult from './QuoteResult';
-import type { QuoteCheckResult } from '@/app/types/quote';
+import QuoteResult, { money } from './QuoteResult';
 
-import { trades } from '@/app/lib/trades';
+const field = 'block mt-1.5 min-h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-normal text-black focus:outline-2 focus:outline-offset-1 focus:outline-black';
+const label = 'block min-w-0 text-sm font-medium text-zinc-700';
+const empty: QuoteRow = { item: '', qty: '1', cost: '' };
+type Initial = { unitId: string; categoryId: string; item: string; serviceId?: string };
 
-type LineItem = { item: string; qty: string; cost: string };
+export default function CheckQuoteForm({ trades, hvacCategories, initial, catalog }: {
+  catalog: CatalogRow[];
+  trades: QuoteCategory[];
+  hvacCategories: QuoteCategory[];
+  initial?: Initial | null;
+}) {
+  const initialTrade = trades.find(t => t.unitId === initial?.unitId && (!t.categoryId || t.categoryId === initial.categoryId));
+  const [trade, setTrade] = useState(initialTrade);
+  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
+  const candidates = useMemo(() => {
+    if (!trade) return [];
+    const categories = trade.categoryId ? [trade] : hvacCategories.filter(c => !categoryId || c.categoryId === categoryId);
+    return catalogIndex(catalog, categories);
+  }, [catalog, trade, categoryId, hvacCategories]);
+  const [state, setState] = useState('');
+  const [rows, setRows] = useState<QuoteRow[]>([{ ...empty, item: initial?.item ?? '', serviceId: initial?.serviceId }]);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<Comparison>();
+  const container = useRef<HTMLDivElement>(null);
 
-const emptyRow: LineItem = { item: '', qty: '1', cost: '' };
+  function changeScope(next: QuoteCategory, id: string) {
+    setTrade(next);
+    setCategoryId(id);
+    setRows(rows.map(row => ({ ...row, serviceId: undefined })));
+    setError('');
+  }
 
-function StepLabel({ n, title }: { n: string; title: string }) {
+  function update(i: number, changes: Partial<QuoteRow>) {
+    setRows(rows.map((row, index) => index === i ? { ...row, ...changes } : row));
+    setError('');
+  }
+
+  function focusEntry() {
+    requestAnimationFrame(() => {
+      container.current?.focus({ preventScroll: true });
+      container.current?.scrollIntoView({ block: 'start' });
+    });
+  }
+
+  function submit(items: QuoteRow[], reviewIndex?: number) {
+    if (!trade || pending) return;
+    setError('');
+    startTransition(async () => {
+      try {
+        const response = await checkQuote({ unitId: trade.unitId, categoryId, state, rows: items });
+        if (!response.ok) return setError(response.error);
+        setRows(items);
+        setResult(response);
+        if (reviewIndex === undefined) focusEntry();
+        else requestAnimationFrame(() => document.getElementById('quote-line-' + reviewIndex)?.focus());
+      } catch {
+        setError('We couldn’t reach Price Check. Your entries are still here. Please try again.');
+      }
+    });
+  }
+
+  const total = rows.reduce((sum, row) => sum + (parseTotal(row.cost) ?? 0), 0);
+  const tradeValue = (t: QuoteCategory) => t.unitId + '/' + t.categoryId;
   return (
-    <div className="mt-12">
-      <p className="text-xs font-semibold text-[#d01111]">{n}</p>
-      <h2 className="mt-1 flex items-center gap-2 text-xl font-bold text-black">
-        {title}
-      </h2>
-    </div>
-  );
-}
-
-export default function CheckQuoteForm() {
-  const [service, setService] = useState('');
-  const [rows, setRows] = useState<LineItem[]>([{ ...emptyRow }, { ...emptyRow }, { ...emptyRow }]);
-  const [fileName, setFileName] = useState('');
-  const [pending, setPending] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [result, setResult] = useState<Extract<QuoteCheckResult, { ok: true }> | null>(null);
-
-  function updateRow(i: number, field: keyof LineItem, value: string) {
-    setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, [field]: value } : r)));
-  }
-
-  function addRow() {
-    setRows((prev) => [...prev, { ...emptyRow }]);
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (pending) return;
-    setErrorMsg(null);
-
-    if (!service) {
-      setErrorMsg('Pick the kind of work first (step 01).');
-      return;
-    }
-
-    setPending(true);
-    const response = await checkQuote({ service, rows });
-    setPending(false);
-
-    if (response.ok) {
-      setResult(response);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (response.error === 'no_priced_lines') {
-      setErrorMsg('Add at least one line item with a price (step 02).');
-    } else {
-      setErrorMsg('Something went wrong — please check the form and try again.');
-    }
-  }
-
-  // The result replaces the form in place; "Check another quote" brings it back.
-  if (result) {
-    return <QuoteResult result={result} onReset={() => setResult(null)} />;
-  }
-
-  return (
-    <form onSubmit={handleSubmit}>
-      {/* Step 01 — service */}
-      <StepLabel n="01" title="What kind of work?" />
-      <p className="mt-1 text-sm text-zinc-500">Pick the closest match — you can add specifics later.</p>
-      <select
-        value={service}
-        onChange={(e) => setService(e.target.value)}
-        className="mt-4 w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm text-black focus:border-gray-400 focus:outline-none"
-      >
-        <option value="">Select a service…</option>
-        {trades.map((t) => (
-          <option key={t.slug} value={t.slug}>{t.name}</option>
-        ))}
-      </select>
-
-      {/* Step 02 — line items */}
-      <StepLabel n="02" title="Tell us what was quoted" />
-      <p className="mt-1 text-sm text-zinc-500">
-        Add each line item from the quote. Don&apos;t worry about being exact — you can paste prices as you see them.
-      </p>
-
-      <div className="mt-4 overflow-hidden rounded-xl border border-gray-200">
-        {/* header */}
-        <div className="grid grid-cols-[minmax(0,1fr)_48px_80px] sm:grid-cols-[minmax(0,1fr)_70px_120px] bg-gray-50 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
-          <span className="px-4 py-3">Item</span>
-          <span className="px-2 py-3 text-center">Qty</span>
-          <span className="px-4 py-3 text-right">Cost</span>
-        </div>
-        {/* rows */}
-        {rows.map((row, i) => (
-          <div key={i} className="grid grid-cols-[minmax(0,1fr)_48px_80px] sm:grid-cols-[minmax(0,1fr)_70px_120px] border-t border-gray-100">
-            <input
-              value={row.item}
-              onChange={(e) => updateRow(i, 'item', e.target.value)}
-              placeholder="Item or description…"
-              className="min-w-0 bg-transparent px-2 py-3 sm:px-4 text-sm text-black placeholder:text-gray-400 focus:outline-none"
-            />
-            <input
-              value={row.qty}
-              onChange={(e) => updateRow(i, 'qty', e.target.value)}
-              inputMode="numeric"
-              className="border-l border-gray-100 min-w-0 bg-transparent px-2 py-3 text-center text-sm text-black focus:outline-none"
-            />
-            <input
-              value={row.cost}
-              onChange={(e) => updateRow(i, 'cost', e.target.value)}
-              placeholder="$0"
-              className="border-l border-gray-100 min-w-0 bg-transparent px-2 py-3 sm:px-4 text-right text-sm text-black placeholder:text-gray-400 focus:outline-none"
-            />
-          </div>
-        ))}
-      </div>
-
-      <button
-        type="button"
-        onClick={addRow}
-        className="mt-3 text-sm font-semibold text-[#d01111] hover:underline"
-      >
-        + Add another row
-      </button>
-
-      {/* OR divider */}
-      <div className="mt-6 flex items-center gap-4">
-        <span className="h-px flex-1 bg-gray-200" />
-        <span className="text-xs font-medium text-zinc-400">OR</span>
-        <span className="h-px flex-1 bg-gray-200" />
-      </div>
-
-      {/* Upload area */}
-      <div className="mt-6 flex flex-col items-start gap-4 rounded-xl sm:flex-row sm:items-center border border-dashed border-gray-300 bg-[#fafafa] px-6 py-5">
-        <span className="text-2xl">📄</span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-black">Upload a PDF or photo of your quote</p>
-          <p className="text-xs text-zinc-500">
-            {fileName ? `Selected: ${fileName}` : "We'll extract the line items automatically."}
-          </p>
-        </div>
-        <label className="shrink-0 cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-gray-50">
-          Choose file
-          <input
-            type="file"
-            accept="application/pdf,image/*"
-            className="hidden"
-            onChange={(e) => setFileName(e.target.files?.[0]?.name ?? '')}
-          />
-        </label>
-      </div>
-
-      {/* Submit */}
-      {errorMsg && (
-        <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-800">
-          {errorMsg}
-        </p>
+    <div ref={container} tabIndex={-1} className="mt-8 scroll-mt-24 outline-none">
+      {error && <p className="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800" role="alert">{error}</p>}
+      {result ? (
+        <QuoteResult result={result} pending={pending}
+          onEdit={() => { setResult(undefined); setError(''); focusEntry(); }}
+          onConfirm={(index, serviceId) => submit(rows.map((r, i) => i === index ? { ...r, serviceId } : r), index)} />
+      ) : (
+        <form onSubmit={event => { event.preventDefault(); submit(rows); }}>
+          <fieldset disabled={pending}>
+            <legend className="text-xl font-bold"><span className="mr-3 text-sm text-[#c51010]">01</span>Select a trade</legend>
+            {initial === null && <p className="mt-2 text-sm">That directory selection is unavailable. Please choose a trade.</p>}
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className={label}>Trade
+                <select className={field} required value={trade ? tradeValue(trade) : ''}
+                  onChange={e => {
+                    const next = trades.find(t => tradeValue(t) === e.target.value)!;
+                    changeScope(next, next.categoryId);
+                  }}>
+                  <option value="" disabled>Choose a trade</option>
+                  {trades.map(t => <option key={tradeValue(t)} value={tradeValue(t)}>{t.label}</option>)}
+                </select>
+              </label>
+              {trade?.categoryId === '' && (
+                <label className={label}>HVAC category (optional)
+                  <select className={field} value={categoryId} onChange={e => changeScope(trade, e.target.value)}>
+                    <option value="">All HVAC categories</option>
+                    {hvacCategories.map(c => <option key={c.categoryId} value={c.categoryId}>{c.label}</option>)}
+                  </select>
+                </label>
+              )}
+              <label className={label}>State code (optional)
+                <input className={field} placeholder="e.g. CA" value={state} maxLength={2} autoComplete="address-level1"
+                  pattern="[A-Z]{2}" title="Two-letter state code" onChange={e => setState(e.target.value.toUpperCase())} />
+              </label>
+            </div>
+          </fieldset>
+          <fieldset disabled={pending} className="mt-9 min-w-0">
+            <legend className="text-xl font-bold"><span className="mr-3 text-sm text-[#c51010]">02</span>Enter your quote items</legend>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+              Type each item as it appears on your quote. We’ll find the closest match automatically.
+              Suggestions are optional. Enter the <strong>total for all units</strong> before tax.
+            </p>
+            <div className="mt-4 divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+              {rows.map((row, i) => (
+                <div key={i} className="grid grid-cols-[5rem_minmax(0,1fr)_2.75rem] items-end gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_5rem_9rem_2.75rem] sm:p-4">
+                  <ServiceInput row={row} index={i} field={field} catalog={candidates}
+                    onChange={(item, serviceId) => update(i, { item, serviceId })} />
+                  <label className={label}>Quantity <span className="sr-only">item {i + 1}</span>
+                    <input className={field} required inputMode="numeric" pattern="[1-9][0-9]{0,3}" title="1 to 9,999"
+                      maxLength={4} value={row.qty} onChange={e => update(i, { qty: e.target.value })} />
+                  </label>
+                  <label className={label}>Line total ($) <span className="sr-only">item {i + 1}</span>
+                    <input className={field + ' text-right tabular-nums'} required inputMode="decimal" placeholder="0.00"
+                      maxLength={20} value={row.cost} onChange={e => update(i, { cost: e.target.value })} />
+                  </label>
+                  <button type="button" aria-label={'Remove item ' + (i + 1)} className="h-12 rounded-lg text-zinc-500 hover:bg-red-50 hover:text-red-700"
+                    onClick={() => { setRows(rows.length === 1 ? [empty] : rows.filter((_, j) => j !== i)); setError(''); }}>
+                    <svg aria-hidden="true" className="mx-auto size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                      <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" disabled={rows.length >= maxRows} className="min-h-11 text-sm font-semibold text-[#c51010] hover:underline disabled:text-zinc-500"
+                onClick={() => setRows([...rows, empty])}>{rows.length >= maxRows ? '30 item limit' : '+ Add another item'}</button>
+              <p className="text-sm text-zinc-600">Quote total <strong className="ml-2 text-lg text-black tabular-nums">{money(total)}</strong></p>
+            </div>
+            <button className="mt-5 w-full rounded-full bg-[#d01111] py-4 font-semibold text-white hover:bg-red-800 disabled:opacity-60">
+              {pending ? 'Checking your quote…' : 'Check my quote →'}
+            </button>
+          </fieldset>
+        </form>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-10 w-full rounded-full bg-[#d01111] py-4 text-sm font-semibold text-white transition hover:bg-[#d01111]/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {pending ? 'Analyzing your quote…' : 'Check my quote →'}
-      </button>
-
-    </form>
+    </div>
   );
 }

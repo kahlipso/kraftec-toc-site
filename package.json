@@ -6,13 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:price-check": "node --test scripts/price-check.test.mjs",
+    "test:price-check:browser": "node --env-file-if-exists=.env.local scripts/price-check-browser.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.112.3",
     "@neondatabase/serverless": "^1.1.0",
     "@vercel/blob": "^2.4.1",
     "@vis.gl/react-google-maps": "^1.8.3",
+    "aws-ssl-profiles": "^1.1.2",
+    "mysql2": "^3.27.0",
     "next": "16.2.6",
     "pg": "^8.22.0",
     "react": "19.2.4",
@@ -26,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "playwright": "^1.63.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

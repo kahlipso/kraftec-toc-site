@@ -1,117 +1,98 @@
-// Read-only reconnaissance of the partner's AWS RDS database. Prints the SHAPE of
-// the data — tables, columns, types, row counts — which is all we need to write the
-// mapping layer.
-//
-// Run:  node --env-file=.env.local scripts/rds-introspect.mjs
-//
-// !! This database holds real customers' names, phone numbers, addresses, and photos
-// !! of their homes. So this script prints NO row values by default. Schema output is
-// !! safe to share with a collaborator; row values are not, and must not be pasted
-// !! into chat tools, ticket comments, or screenshots.
-//
-// `--samples` prints one example row per table, with obvious PII columns masked. Use
-// it only when you genuinely need to see a value's format (e.g. how a date or a
-// status enum is encoded), and keep the output on your own machine.
-//
-// This script only ever SELECTs, and the connection is opened read-only, so it
-// cannot alter their data even by mistake.
-
+﻿// Read-only RDS diagnostics and schema inspection. Never prints customer rows.
+// Run: node --env-file=.env.local scripts/rds-introspect.mjs --login-only
+// Omit --login-only to also list tables and columns after a successful login.
+import { lookup } from 'node:dns/promises';
+import net from 'node:net';
 import pg from 'pg';
 
-const missing = ['RDS_HOST', 'RDS_USER', 'RDS_PASSWORD', 'RDS_DATABASE'].filter(
-  (name) => !process.env[name],
-);
-if (missing.length) {
-  console.error(`Missing in .env.local: ${missing.join(', ')}`);
-  process.exit(1);
+const TIMEOUT_MS = 15_000;
+
+function checkTcp(host, port) {
+  return new Promise((resolve, reject) => {
+    const socket = net.createConnection({ host, port });
+    const finish = (error) => {
+      socket.destroy();
+      if (error) reject(error);
+      else resolve();
+    };
+    socket.setTimeout(TIMEOUT_MS);
+    socket.once('connect', () => finish());
+    socket.once('error', finish);
+    socket.once('timeout', () => finish(Object.assign(
+      new Error('Database port did not respond within 15 seconds.'),
+      { code: 'ETIMEDOUT' },
+    )));
+  });
 }
 
-const client = new pg.Client({
-  host: process.env.RDS_HOST,
-  port: Number(process.env.RDS_PORT ?? 5432),
-  user: process.env.RDS_USER,
-  password: process.env.RDS_PASSWORD,
-  database: process.env.RDS_DATABASE,
-  ssl: process.env.RDS_CA_CERT
-    ? { ca: process.env.RDS_CA_CERT }
-    : { rejectUnauthorized: false },
-  options: '-c default_transaction_read_only=on',
-  connectionTimeoutMillis: 15_000,
-});
-
-const SHOW_SAMPLES = process.argv.includes('--samples');
-
-// Column names that hold personal data about a real customer. Matched loosely,
-// because we don't yet know the partner's naming — better to over-mask a harmless
-// column than to print somebody's home address.
-const PII_PATTERN =
-  /name|phone|mobile|tel|email|address|addr|street|city|zip|postal|photo|image|url|lat|lng|longitude|latitude|customer|client|contact|owner|note|comment|description/i;
-
-// Show only enough to reveal the FORMAT of a value, never its content: the type and
-// the length. "a 10-char string" tells us it's a phone number; the digits don't.
-function preview(column, value) {
-  if (value === null) return 'NULL';
-  if (PII_PATTERN.test(column)) {
-    const text = typeof value === 'object' ? JSON.stringify(value) : String(value);
-    return `<masked ${typeof value}, ${text.length} chars>`;
-  }
-  const text = typeof value === 'object' ? JSON.stringify(value) : String(value);
-  return text.length > 70 ? text.slice(0, 70) + '…' : text;
-}
-
-await client.connect();
-console.log(`Connected to ${process.env.RDS_DATABASE} at ${process.env.RDS_HOST}\n`);
-
-const { rows: version } = await client.query('SELECT version()');
-console.log(version[0].version.split(',')[0] + '\n');
-
-// Every non-system schema — the partner may not put things in `public`.
-const { rows: tables } = await client.query(`
-  SELECT table_schema, table_name
-  FROM information_schema.tables
-  WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
-    AND table_type = 'BASE TABLE'
-  ORDER BY table_schema, table_name
-`);
-
-if (!tables.length) {
-  console.log('No tables visible to this user. The credentials may be scoped to a');
-  console.log('different schema, or need a GRANT from whoever sent them.');
-} else {
-  console.log(`${tables.length} table(s):\n`);
-}
-
-for (const { table_schema: schema, table_name: table } of tables) {
-  const qualified = `"${schema}"."${table}"`;
-
-  const { rows: columns } = await client.query(
-    `SELECT column_name, data_type, is_nullable
-     FROM information_schema.columns
-     WHERE table_schema = $1 AND table_name = $2
-     ORDER BY ordinal_position`,
-    [schema, table],
-  );
-
-  // A table we lack SELECT rights on will throw here rather than kill the run.
-  let count = null;
-  let sample = null;
+async function main() {
+  let stage = 'configuration';
+  let client;
   try {
-    count = (await client.query(`SELECT count(*)::int AS n FROM ${qualified}`)).rows[0].n;
-    if (SHOW_SAMPLES) {
-      sample = (await client.query(`SELECT * FROM ${qualified} LIMIT 1`)).rows[0] ?? null;
+    const missing = ['RDS_HOST', 'RDS_USER', 'RDS_PASSWORD', 'RDS_DATABASE']
+      .filter((name) => !process.env[name]);
+    if (missing.length) throw new Error(`Missing environment variables: ${missing.join(', ')}`);
+    const host = process.env.RDS_HOST.trim();
+    const port = Number(process.env.RDS_PORT ?? 5432);
+    if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('RDS_HOST must be set and RDS_PORT must be an integer from 1 to 65535.');
     }
-  } catch (error) {
-    count = `unreadable (${error.message})`;
-  }
+    console.log('Configuration loaded. Credentials are not logged.');
 
-  console.log(`${'─'.repeat(70)}`);
-  console.log(`${schema}.${table}  —  ${count} rows`);
-  for (const c of columns) {
-    const nullable = c.is_nullable === 'YES' ? '' : ' NOT NULL';
-    const value = sample ? `   = ${preview(c.column_name, sample[c.column_name])}` : '';
-    console.log(`  ${c.column_name.padEnd(28)} ${c.data_type}${nullable}${value}`);
+    stage = 'DNS';
+    await lookup(host);
+    console.log('DNS: endpoint resolved.');
+
+    stage = 'TCP';
+    await checkTcp(host, port);
+    console.log(`TCP: port ${port} is reachable.`);
+
+    stage = 'PostgreSQL TLS/login';
+    client = new pg.Client({
+      host,
+      port,
+      user: process.env.RDS_USER,
+      password: process.env.RDS_PASSWORD,
+      database: process.env.RDS_DATABASE,
+      // Preserve the existing TLS configuration; use the supplied CA when set.
+      ssl: process.env.RDS_CA_CERT
+        ? { ca: process.env.RDS_CA_CERT }
+        : { rejectUnauthorized: false },
+      options: '-c default_transaction_read_only=on -c statement_timeout=10000',
+      connectionTimeoutMillis: TIMEOUT_MS,
+      query_timeout: 10_000,
+    });
+    await client.connect();
+    console.log('PostgreSQL: login succeeded.');
+
+    stage = 'read-only query';
+    await client.query('SELECT 1');
+    console.log('Read-only test query succeeded.');
+    if (process.argv.includes('--login-only')) return;
+
+    stage = 'schema inspection';
+    const { rows } = await client.query(`
+      SELECT c.table_schema, c.table_name, c.column_name, c.data_type, c.is_nullable
+      FROM information_schema.columns c
+      JOIN information_schema.tables t
+        ON t.table_schema = c.table_schema AND t.table_name = c.table_name
+      WHERE c.table_schema NOT IN ('pg_catalog', 'information_schema')
+        AND t.table_type = 'BASE TABLE'
+      ORDER BY c.table_schema, c.table_name, c.ordinal_position
+    `);
+    console.table(rows);
+  } catch (error) {
+    // Server errors may contain identifiers; keep login diagnostics credential-free.
+    const detail = stage === 'configuration' ? error.message : (error.code ?? 'connection/query timeout or failure');
+    console.error(`${stage} failed: ${detail}`);
+    if (stage === 'TCP') {
+      console.error('The database port is unreachable; password authentication has not started.');
+      console.error('Check the RDS security group, network routing, and any required VPN.');
+    }
+    process.exitCode = 1;
+  } finally {
+    if (client) await client.end().catch(() => {});
   }
-  console.log();
 }
 
-await client.end();
+await main();

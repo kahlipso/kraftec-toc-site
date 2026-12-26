@@ -2,6 +2,18 @@
 
 import { getSql } from './db';
 import { getBrowseCategories, projectLabel } from './service-browse';
+import photoManifest from './work-photos.json';
+
+// Only reviewed local copies from the matching completed RDS order. A new
+// order or a changed completion date stays text-only until reviewed.
+const reviewedPhotos: Record<string, { date: string; beforeAfter?: boolean }> = photoManifest;
+
+function projectPhotos(id: string, date: string): string[] {
+  const entry = reviewedPhotos[id];
+  if (entry?.date !== date) return [];
+  const cover = `/work-photos/${id}.webp`;
+  return entry.beforeAfter ? [`/work-photos/${id}-before.webp`, cover] : [cover];
+}
 
 // Editorial copy and locations only for the four homepage features.
 const featuredOrders = [
@@ -20,6 +32,7 @@ export type CompanyWorkOrder = {
   completedDate: string;
   recordedAmount: number | null;
   services: string[];
+  photos: string[];
 };
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
@@ -101,6 +114,7 @@ async function loadOrders({ page, trade, ids }: OrderFilter) {
       completedDate: dateFormat.format(new Date(`${row.date}T00:00:00Z`)),
       recordedAmount: Number(row.amount) > 0 ? Number(row.amount) : null,
       services,
+      photos: projectPhotos(row.id, row.date),
     };
   });
   const total = rows[0]?.total ?? 0;

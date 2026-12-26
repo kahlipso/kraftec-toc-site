@@ -9,8 +9,9 @@ function formatPrice(amount: number) {
 
 export default function WorkOrderCard({ order, portfolio = false }: { order: WorkOrder | CompanyWorkOrder; portfolio?: boolean }) {
   const isCompany = 'recordedAmount' in order;
-  const photos = isCompany ? [] : order.photos;
-  const hasPhoto = photos.length > 0;
+  const { photos } = order;
+  // Company pairs are in chronological order. Show the finished work first.
+  const cover = isCompany ? photos.at(-1) : photos[0];
 
   return (
     <Link
@@ -19,34 +20,39 @@ export default function WorkOrderCard({ order, portfolio = false }: { order: Wor
     >
       <div className="flex flex-col sm:flex-row">
         {/* Photo area */}
-        {!isCompany && (
-        <div style={{ position: 'relative' }} className="h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br from-slate-300 to-stone-400 sm:h-auto sm:w-48 lg:w-72">
-          {hasPhoto && (
-            <Image src={photos[0]} alt={order.title} fill className="object-cover" />
-          )}
+        {(cover || !isCompany) && (
+          <div className="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br from-slate-300 to-stone-400 sm:h-auto sm:w-48 lg:w-72">
+            {cover && (
+              <Image
+                src={cover}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 288px, (min-width: 640px) 192px, 100vw"
+                className={isCompany ? 'object-cover object-[50%_35%]' : 'object-cover'}
+              />
+            )}
 
-          {/* Verified badge */}
-          {!isCompany && order.verifiedAtMonths > 0 && (
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-green-700">
-              <svg className="size-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="m2.5 6.5 2.5 2.5 4.5-5.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              {order.verifiedAtMonths}-mo verified
-            </span>
-          )}
+            {/* Verified badge */}
+            {!isCompany && order.verifiedAtMonths > 0 && (
+              <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-green-700">
+                <svg className="size-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="m2.5 6.5 2.5 2.5 4.5-5.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {order.verifiedAtMonths}-mo verified
+              </span>
+            )}
 
-          {/* Photo count */}
-          {photos.length > 0 && (
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[10px] font-medium text-white">
-              <svg className="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="2" y="4" width="12" height="9" rx="1.5" />
-                <circle cx="8" cy="8.5" r="2" />
-              </svg>
-              {photos.length} photos
-            </span>
-          )}
-        </div>
-
+            {/* Photo count */}
+            {photos.length > 1 && (
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[10px] font-medium text-white">
+                <svg className="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="2" y="4" width="12" height="9" rx="1.5" />
+                  <circle cx="8" cy="8.5" r="2" />
+                </svg>
+                {photos.length} photos
+              </span>
+            )}
+          </div>
         )}
 
         {/* Info area */}

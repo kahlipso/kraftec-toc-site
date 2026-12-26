@@ -1,39 +1,44 @@
-// Check Quote domain: what the analysis engine computes and the result UI renders.
+// Still used by the editorial benchmark editor.
+export type QuoteQuestion = { question: string; why: string };
 
-export type LineFlag = 'in_range' | 'high' | 'above_market' | 'no_benchmark';
+export type QuoteCategory = { unitId: string; categoryId: string; label: string };
+export type QuoteRow = { item: string; qty: string; cost: string; serviceId?: string };
+export type QuoteInput = { unitId: string; categoryId: string; state?: string; rows: QuoteRow[] };
 
-export type AnalyzedLine = {
+export type Match = {
+  id: string;
+  categoryId: string;
+  category: string;
+  name: string;
+  confidence: number;
+};
+
+// All amounts returned by Price Check are integer US cents.
+export type Range = { low: number; high: number };
+export type History = Range & {
+  median: number;
+  count: number;
+  from: string;
+  to: string;
+  limited: boolean;
+  state?: string;
+};
+export type QuoteLine = {
   item: string;
   qty: number;
   cost: number;
-  /** Benchmark range for this line, when a benchmark matched. */
-  marketLow?: number;
-  marketHigh?: number;
-  /** Label of the matched benchmark, e.g. "Diagnostic / trip fee". */
-  benchmarkLabel?: string;
-  flag: LineFlag;
+  choices: Match[];
+  match?: Match;
+  selected: boolean;
+  history?: History;
 };
-
-export type QuoteVerdict = 'fair' | 'high' | 'above';
-
-export type QuoteQuestion = {
-  question: string;
-  why: string;
+export type Comparison = {
+  lines: QuoteLine[];
+  subtotal: number;
+  compared: number;
+  combined: Range | null;
+  proUrl: string;
+  months: number;
+  minimum: number;
 };
-
-export type QuoteAnalysis = {
-  tradeName: string;
-  total: number;
-  fairLow: number;
-  fairHigh: number;
-  /** Percent above the fair-range high; 0 when within range. */
-  pctAbove: number;
-  verdict: QuoteVerdict;
-  lines: AnalyzedLine[];
-  /** Honest source line, e.g. "Kraftec price benchmarks for HVAC · verified jobs on our platform". */
-  basedOn: string;
-};
-
-export type QuoteCheckResult =
-  | (QuoteAnalysis & { ok: true; questions: QuoteQuestion[]; aiGenerated: boolean })
-  | { ok: false; error: 'invalid_service' | 'no_priced_lines' };
+export type QuoteCheckResult = ({ ok: true } & Comparison) | { ok: false; error: string };

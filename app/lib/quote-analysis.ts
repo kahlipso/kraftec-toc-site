@@ -1,85 +1,99 @@
-import { benchmarks, type TradeBenchmark } from './benchmarks';
-import { trades } from './trades';
-import type { AnalyzedLine, LineFlag, QuoteAnalysis } from '@/app/types/quote';
+import type { History, QuoteInput, QuoteLine, QuoteRow, Range } from '../types/quote';
 
-// The deterministic half of the Check Quote engine. Pure math — no network, no
-// AI: keyword-match each line item to a trade benchmark, compute a fair total
-// range, and place the quoted total on the gauge.
+export const maxRows = 30;
+export const historyMonths = 36;
+export const referenceMinimum = 3;
 
-export type QuoteRowInput = { item: string; qty: string; cost: string };
-
-/** "$1,247.50" → 1247.5; garbage → 0. */
-function parseMoney(input: string): number {
-  const n = parseFloat(input.replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) && n > 0 ? n : 0;
+export function verdictMinimum(value?: string) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n >= referenceMinimum ? n : 8;
 }
 
-function flagFor(cost: number, high: number): LineFlag {
-  if (cost <= high) return 'in_range';
-  if (cost <= high * 1.5) return 'high';
-  return 'above_market';
+export function parseTotal(value: string) {
+  if (typeof value !== 'string' || value.length > 20) return null;
+  const text = value.trim();
+  if (!/^\$?\s*(?:\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/.test(text)) return null;
+  const cents = Math.round(Number(text.replace(/[$,\s]/g, '')) * 100);
+  return cents > 0 ? cents : null;
 }
 
-export function analyzeQuote(
-  serviceSlug: string,
-  rows: QuoteRowInput[],
-  benchmarkSet: Record<string, TradeBenchmark> = benchmarks,
-): QuoteAnalysis | null {
-  const trade = trades.find((t) => t.slug === serviceSlug);
-  const bench = benchmarkSet[serviceSlug];
-  if (!trade || !bench) return null;
+const validId = (id: unknown) => typeof id === 'string' && /^[1-9]\d{0,17}$/.test(id);
 
-  // Keep only rows with a name and a positive price.
-  const priced = rows
-    .map((r) => ({
-      item: r.item.trim(),
-      qty: Math.max(1, Math.round(parseMoney(r.qty) || 1)),
-      cost: parseMoney(r.cost),
-    }))
-    .filter((r) => r.item && r.cost > 0);
-  if (priced.length === 0) return null;
+export function parseQuote(input: QuoteInput) {
+  if (!input || !validId(input.unitId) || (input.categoryId !== '' && !validId(input.categoryId))
+    || (input.state !== undefined && (typeof input.state !== 'string' || !/^(?:[A-Z]{2})?$/.test(input.state)))
+    || !Array.isArray(input.rows) || !input.rows.length || input.rows.length > maxRows) return null;
 
-  const lines: AnalyzedLine[] = priced.map((r) => {
-    const text = r.item.toLowerCase();
-    const match = bench.lineBenchmarks.find((b) => b.match.some((kw) => text.includes(kw)));
-    if (!match) return { ...r, flag: 'no_benchmark' };
-    // Benchmarks are per-unit; scale by quantity for the comparison.
-    const low = match.range[0] * r.qty;
-    const high = match.range[1] * r.qty;
-    return {
-      ...r,
-      marketLow: low,
-      marketHigh: high,
-      benchmarkLabel: match.label,
-      flag: flagFor(r.cost, high),
-    };
-  });
-
-  const total = lines.reduce((sum, l) => sum + l.cost, 0);
-
-  // Fair range: benchmark ranges where we have them, face value where we don't.
-  // If nothing matched at all, fall back to the trade's typical visit range.
-  const anyMatched = lines.some((l) => l.marketHigh !== undefined);
-  let fairLow: number;
-  let fairHigh: number;
-  if (anyMatched) {
-    fairLow = lines.reduce((s, l) => s + (l.marketLow ?? l.cost), 0);
-    fairHigh = lines.reduce((s, l) => s + (l.marketHigh ?? l.cost), 0);
-  } else {
-    [fairLow, fairHigh] = bench.typicalVisitRange;
+  const rows = [];
+  for (const row of input.rows as QuoteRow[]) {
+    if (!row || typeof row.item !== 'string' || !row.item.trim() || row.item.length > 200
+      || typeof row.qty !== 'string' || !/^[1-9]\d{0,3}$/.test(row.qty)
+      || (row.serviceId !== undefined && !validId(row.serviceId))) return null;
+    const cost = parseTotal(row.cost);
+    if (!cost) return null;
+    rows.push({ item: row.item.trim(), qty: Number(row.qty), cost, serviceId: row.serviceId });
   }
+  return rows;
+}
 
-  const pctAbove = total > fairHigh ? Math.round(((total - fairHigh) / fairHigh) * 100) : 0;
-  const verdict = pctAbove === 0 ? 'fair' : pctAbove <= 25 ? 'high' : 'above';
+export type Observation = {
+  orderId: string;
+  serviceId: string;
+  date: string;
+  unitPrice: number;
+  split: string;
+  inState?: number;
+};
 
+export function priceHistory(records: Observation[], quantity: number, minimum: number, state?: string): History | undefined {
+  // Count an order once even across duplicate service IDs. Conflicting rows
+  // within one order cannot establish an unambiguous unit price.
+  const orders = new Map<string, Observation | null>();
+  for (const row of records) {
+    if (!Number.isSafeInteger(row.unitPrice) || row.unitPrice <= 0) continue;
+    const prior = orders.get(row.orderId);
+    if (prior === undefined) orders.set(row.orderId, row);
+    else if (prior && (prior.unitPrice !== row.unitPrice || prior.split !== row.split)) {
+      orders.set(row.orderId, null);
+    }
+  }
+  const all = [...orders.values()].filter((row): row is Observation => !!row);
+  const local = state ? all.filter(row => row.inState === 1) : [];
+  const sample = local.length >= minimum ? local : all;
+  if (new Set(sample.map(row => row.split)).size > 1) return;
+  const count = sample.length;
+  if (count < referenceMinimum) return;
+  const dates = sample.map(row => row.date).sort();
+  const prices = sample.map(row => row.unitPrice).sort((a, b) => a - b);
+  // Continuous percentiles. Round only after extending the per-unit amount.
+  function percentile(p: number) {
+    const index = (count - 1) * p;
+    const a = prices[Math.floor(index)];
+    const b = prices[Math.ceil(index)];
+    return Math.round((a + (b - a) * (index % 1)) * quantity);
+  }
   return {
-    tradeName: trade.name,
-    total,
-    fairLow: Math.round(fairLow),
-    fairHigh: Math.round(fairHigh),
-    pctAbove,
-    verdict,
-    lines,
-    basedOn: `Based on Kraftec price benchmarks for ${trade.name} and verified jobs on our platform.`,
+    low: percentile(0.25), median: percentile(0.5), high: percentile(0.75),
+    count, from: dates[0], to: dates[count - 1], limited: count < minimum, state: sample === local ? state : undefined,
   };
+}
+
+export function position(cost: number, range: Range) {
+  if (cost < range.low) return { label: 'Below historical range', difference: range.low - cost, side: 'below' };
+  if (cost > range.high) return { label: 'Above historical range', difference: cost - range.high, side: 'above' };
+  return { label: 'Within historical range', difference: 0, side: 'within' };
+}
+
+export function summarize(lines: QuoteLine[]) {
+  let compared = 0;
+  let subtotal = 0;
+  const combined = { low: 0, high: 0 };
+  for (const { cost, history } of lines) {
+    if (!history || history.limited) continue;
+    compared++;
+    subtotal += cost;
+    combined.low += history.low;
+    combined.high += history.high;
+  }
+  return { compared, subtotal, combined: compared ? combined : null };
 }

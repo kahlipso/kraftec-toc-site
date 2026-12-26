@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { quoteCheckerEnabled } from '@/app/lib/quote-availability';
 import { CatalogBreadcrumb, catalogShell, primaryAction } from '@/app/components/catalog/CatalogUi';
 import {
   bookingTrade, catalogHandoff, categoryUrl, displayPrice, getBrowseService, hvac, isHvacCategory, readQuery, tradeUrl, type BrowseQuery,
@@ -45,8 +46,10 @@ export default async function ServiceDetail({ params, searchParams }: {
             <Link href="/services" className="font-semibold text-[#b80f0f] hover:underline">Browse other trades</Link>
           </p>
         )}
-        <Link href={catalogHandoff('/check-quote', category, service.id, problem)}
-          className="inline-flex min-h-12 items-center rounded-xl border border-zinc-300 px-5 font-semibold hover:bg-zinc-50">Check my quote</Link>
+        {quoteCheckerEnabled && (
+          <Link href={catalogHandoff('/check-quote', category, service.id, problem)}
+            className="inline-flex min-h-12 items-center rounded-xl border border-zinc-300 px-5 font-semibold hover:bg-zinc-50">Check my quote</Link>
+        )}
       </div>
     </main>
   );

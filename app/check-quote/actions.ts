@@ -1,5 +1,6 @@
 'use server';
 
+import { requireQuoteChecker } from '@/app/lib/quote-availability';
 import Anthropic from '@anthropic-ai/sdk';
 import { analyzeQuote, type QuoteRowInput } from '@/app/lib/quote-analysis';
 import { getBenchmarksForQuote } from '@/app/lib/benchmarks-store';
@@ -83,6 +84,7 @@ export async function checkQuote(input: {
   rows: QuoteRowInput[];
   notes?: string;
 }): Promise<QuoteCheckResult> {
+  requireQuoteChecker();
   if (!isTrade(input.service)) return { ok: false, error: 'invalid_service' };
 
   const benchmarkSet = await getBenchmarksForQuote();

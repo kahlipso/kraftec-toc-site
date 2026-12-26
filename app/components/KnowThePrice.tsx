@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getFeaturedServicePrices } from '@/app/lib/company-catalog';
+import { quoteCheckerEnabled } from '@/app/lib/quote-availability';
 
 const dollars = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -46,14 +47,16 @@ export default async function KnowThePrice() {
                   Recorded line prices {formatRange(card.recorded_low, card.recorded_high)}
                 </p>
               )}
-              <div className="mt-auto pt-5">
-                <Link
-                  href="/check-quote"
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#d01111]/10 px-4 py-2.5 text-sm font-semibold text-[#d01111] transition-colors hover:bg-[#d01111]/15"
-                >
-                  Check your quote →
-                </Link>
-              </div>
+              {quoteCheckerEnabled && (
+                <div className="mt-auto pt-5">
+                  <Link
+                    href="/check-quote"
+                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#d01111]/10 px-4 py-2.5 text-sm font-semibold text-[#d01111] transition-colors hover:bg-[#d01111]/15"
+                  >
+                    Check your quote →
+                  </Link>
+                </div>
+              )}
             </article>
           ))}
         </div>
